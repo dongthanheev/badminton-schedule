@@ -1632,7 +1632,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v5</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v6</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1701,7 +1701,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v5';
+      const APP_VERSION = '2026.12.21-v6';
       const HOST_WHATSAPP_DISPLAY = '89175684';
       const HOST_WHATSAPP_INTL = '6589175684';
       const WA_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>';
@@ -2789,7 +2789,7 @@
           const editCard = e.target.closest('[data-edit-session]');
           if (editCard) {
             e.stopPropagation();
-            openSessionEditor(editCard.dataset.editSession);
+            openHostWhatsAppModal(editCard.dataset.editSession);
             return;
           }
           const cell = e.target.closest('[data-day]');
@@ -2817,19 +2817,19 @@
           }
           const editBtn = e.target.closest('[data-edit-session]');
           if (editBtn) {
-            openSessionEditor(editBtn.dataset.editSession);
+            openHostWhatsAppModal(editBtn.dataset.editSession);
             return;
           }
           const addBtn = e.target.closest('[data-add-on-date]');
           if (addBtn) {
-            openNewSessionModal(addBtn.dataset.addOnDate);
+            openHostWhatsAppModal(null, addBtn.dataset.addOnDate);
           }
         });
 
         // Slot modal is read-only for players (confirms via WhatsApp 89175684)
 
-        // Full Session Add / Edit Modal (desktop + mobile)
-        const handleOpenAdd = () => openNewSessionModal(state.selectedDate || getTodayYMD());
+        // Full Session Add / Edit & Text Sync buttons (read-only: show WhatsApp confirmation popup)
+        const handleOpenAdd = () => openHostWhatsAppModal(null, state.selectedDate || getTodayYMD());
         document.getElementById('addSessionTopBtn').addEventListener('click', handleOpenAdd);
         document.getElementById('addSessionTopBtnMobile').addEventListener('click', handleOpenAdd);
         document.getElementById('saveSessionBtn').addEventListener('click', saveSessionModal);
@@ -2842,13 +2842,8 @@
           showToast('Session deleted');
         });
 
-        // 2-Way Text Sync Modal (desktop + mobile)
-        const handleOpenTextSync = () => {
-          const today = getTodayYMD();
-          document.getElementById('exportFromDate').value = today;
-          document.getElementById('twoWayTextArea').value = exportSessionsToText(today);
-          openModal('textSyncModal');
-        };
+        // 2-Way Text Sync buttons (read-only: show WhatsApp confirmation popup)
+        const handleOpenTextSync = () => openHostWhatsAppModal(null, null);
         document.getElementById('openTextSyncBtn').addEventListener('click', handleOpenTextSync);
         document.getElementById('openTextSyncBtnMobile').addEventListener('click', handleOpenTextSync);
         document.getElementById('exportFromDate').addEventListener('change', e => {
@@ -3001,6 +2996,38 @@
             checkRemoteUpdates(false);
           }
         });
+      }
+
+      function openHostWhatsAppModal(sessionId = null, dateYmd = null) {
+        const sess = sessionId ? state.sessions.find(s => s.id === sessionId) : null;
+        if (sess) {
+          const filled = filledCount(sess);
+          const openCount = Math.max(0, sess.maxSlots - filled);
+          const waUrl = buildWhatsAppUrl(sess, null);
+          document.getElementById('slotModalTitle').textContent = `Session — ${sess.start}–${sess.end}`;
+          document.getElementById('slotModalSub').textContent = `${sess.venue} (${sess.date})`;
+          document.getElementById('slotModalStatus').textContent = openCount > 0
+            ? `${openCount} open slot${openCount === 1 ? '' : 's'} available (${filled}/${sess.maxSlots}).`
+            : `This session is full (${filled}/${sess.maxSlots}).`;
+          const waLink = document.getElementById('slotWaLink');
+          waLink.href = waUrl;
+          waLink.textContent = HOST_WHATSAPP_DISPLAY;
+          document.getElementById('slotWaFootBtn').href = waUrl;
+        } else {
+          const dLabel = dateYmd ? `Date: ${dateYmd}` : 'Badminton Schedule';
+          const waMsg = dateYmd
+            ? `Hi, I want to join the badminton game on ${dateYmd}!`
+            : 'Hi, I want to join the badminton game!';
+          const waUrl = `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent(waMsg)}`;
+          document.getElementById('slotModalTitle').textContent = 'Join via WhatsApp';
+          document.getElementById('slotModalSub').textContent = dLabel;
+          document.getElementById('slotModalStatus').textContent = 'Only the host can add or edit sessions.';
+          const waLink = document.getElementById('slotWaLink');
+          waLink.href = waUrl;
+          waLink.textContent = HOST_WHATSAPP_DISPLAY;
+          document.getElementById('slotWaFootBtn').href = waUrl;
+        }
+        openModal('slotModal');
       }
 
       function openSlotEditor(sessionId, slotIdx) {

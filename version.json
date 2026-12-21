@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v5",
-  "updatedAt": "2026-12-21T20:20:00+08:00",
-  "notes": "Removed public slot editing (input/Clear/Save) from Slot modal; tapping any slot now shows a read-only WhatsApp confirmation popup directing players to message 89175684."
+  "version": "2026.12.21-v6",
+  "updatedAt": "2026-12-21T20:25:00+08:00",
+  "notes": "Routed + Add, + Add Session, Edit Session, Full Grid Edit, and Text Sync buttons to the read-only WhatsApp confirmation popup (89175684)."
 }
