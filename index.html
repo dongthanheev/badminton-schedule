@@ -1825,7 +1825,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v13</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v14</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1915,8 +1915,9 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v13';
-      const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec';
+      const APP_VERSION = '2026.12.21-v14';
+      const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjT2WsmnmqfnGL5DEOz6WYj_tCp_mB3MTQRAFOycsSrdFZ3ph-s9eII7bbJ58SFKY/exec';
+      const OLD_BROKEN_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
@@ -2120,7 +2121,10 @@
           const rawCfg = localStorage.getItem(CONFIG_KEY);
           if (rawCfg) config = { ...config, ...JSON.parse(rawCfg) };
         } catch (_) {}
-        if (!config.endpointUrl) config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
+        if (!config.endpointUrl || config.endpointUrl === OLD_BROKEN_SYNC_ENDPOINT) {
+          config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
+          saveConfig();
+        }
         try {
           const savedEmail = (localStorage.getItem(EDITOR_EMAIL_KEY) || '').trim().toLowerCase();
           if (ALLOWED_EDITORS.includes(savedEmail)) config.editorEmail = savedEmail;

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v13",
-  "updatedAt": "2026-12-21T23:53:00+08:00",
-  "notes": "Built-in Google Apps Script cloud sync endpoint so desktop, mobile, and all viewers automatically stay in sync with zero manual setup."
+  "version": "2026.12.21-v14",
+  "updatedAt": "2026-12-21T23:59:00+08:00",
+  "notes": "Updated built-in Google Apps Script cloud sync URL to the working deployment and auto-migrated browsers from the previous endpoint."
 }
