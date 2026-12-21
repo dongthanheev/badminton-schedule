@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v6",
-  "updatedAt": "2026-12-22T00:36:00+08:00",
-  "notes": "Restored WhatsApp call/chat pill (89175684) in header on both mobile and desktop, balanced mobile action rows, kept color legend on a single line, placed Install button neatly beside search bar, and removed duplicate browser search clear icon."
+  "version": "2026.12.22-v7",
+  "updatedAt": "2026-12-22T00:45:00+08:00",
+  "notes": "Updated 2 Weeks & 1 Week Split View chips to show all numbered player slots (1..maxSlots, leaving empty slots blank), moved mobile Text Sync & Share & Access bar to the bottom, and changed mobile Install button label to Install App."
 }
