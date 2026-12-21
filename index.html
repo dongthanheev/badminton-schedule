@@ -1825,7 +1825,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v10</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v11</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1891,11 +1891,31 @@
     </div>
   </div>
 
+  <!-- MODAL 6: Invite Post Generator -->
+  <div class="modal-backdrop" id="inviteModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h2 class="modal-title">Invite Text</h2>
+        <button class="modal-close-btn" data-close-modal="inviteModal" type="button">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="inviteTextArea">Ready to copy &amp; edit before posting</label>
+          <textarea class="textarea-input" id="inviteTextArea" style="min-height:220px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn-sm" data-close-modal="inviteModal" type="button">Close</button>
+        <button class="btn btn-primary btn-sm" id="copyInviteTextBtn" type="button">Copy Text</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v10';
+      const APP_VERSION = '2026.12.21-v11';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
@@ -2241,6 +2261,42 @@
         return sameMer ? `${fmt(start, false)} - ${fmt(end, true)}` : `${fmt(start, true)} - ${fmt(end, true)}`;
       }
 
+      function formatInviteTimeRange(start, end) {
+        function fmtFull(t) {
+          const [hStr, mStr] = (t || '18:00').split(':');
+          const h = Number(hStr);
+          const mer = h >= 12 ? 'PM' : 'AM';
+          const h12 = h % 12 || 12;
+          return `${h12}:${mStr} ${mer}`;
+        }
+        return `${fmtFull(start)} - ${fmtFull(end)}`;
+      }
+
+      function formatInviteText(sess) {
+        const d = parseYMD(sess.date);
+        const dateStr = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()].slice(0, 3)})`;
+        const timeStr = formatInviteTimeRange(sess.start, sess.end);
+        const venueStr = (sess.venue || 'Court 1').trim();
+        return [
+          'Looking for friendly badminton doubles players!',
+          '',
+          `Date: ${dateStr}`,
+          `Time: ${timeStr}`,
+          `Venue: ${venueStr}`,
+          'Level: HB to LI',
+          '',
+          'Max 6 pax, RSL Supreme provided.',
+          'Fee: $10/pax.'
+        ].join('\n');
+      }
+
+      function openInviteModal(sessionId) {
+        const sess = state.sessions.find(s => s.id === sessionId);
+        if (!sess) return;
+        document.getElementById('inviteTextArea').value = formatInviteText(sess);
+        openModal('inviteModal');
+      }
+
       function formatSingleSessionText(sess) {
         const d = parseYMD(sess.date);
         const headerDate = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()]})`;
@@ -2530,7 +2586,10 @@
                 <div class="full-session-card ${vClass} ${cardSearchCls}">
                   <div class="full-card-head-strip">
                     <span class="full-card-time">${escapeHtml(sess.start)}–${escapeHtml(sess.end)}</span>
-                    <button class="full-card-edit-btn" type="button" data-edit-session="${escapeHtml(sess.id)}" title="Edit session details">Edit</button>
+                    <div style="display:flex; gap:3px; flex-shrink:0;">
+                      <button class="full-card-edit-btn" type="button" data-invite-session="${escapeHtml(sess.id)}" title="Generate invite post">Invite</button>
+                      <button class="full-card-edit-btn" type="button" data-edit-session="${escapeHtml(sess.id)}" title="Edit session details">Edit</button>
+                    </div>
                   </div>
                   <div class="full-card-body">
                     <div class="full-card-meta-row">
@@ -2611,6 +2670,7 @@
 
             <div class="session-actions">
               <a class="wa-btn-inline" href="${escapeHtml(buildWhatsAppUrl(sess))}" target="_blank" rel="noopener noreferrer">${WA_ICON_SVG}<span>Join via WhatsApp</span></a>
+              <button class="btn btn-soft btn-sm" type="button" data-invite-session="${escapeHtml(sess.id)}">Invite Text</button>
               <button class="btn btn-sm" type="button" data-copy-session="${escapeHtml(sess.id)}">Copy Session</button>
               <button class="btn btn-sm" type="button" data-edit-session="${escapeHtml(sess.id)}">Edit Session</button>
             </div>
@@ -3091,6 +3151,12 @@
             openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx));
             return;
           }
+          const inviteCard = e.target.closest('[data-invite-session]');
+          if (inviteCard) {
+            e.stopPropagation();
+            openInviteModal(inviteCard.dataset.inviteSession);
+            return;
+          }
           const editCard = e.target.closest('[data-edit-session]');
           if (editCard) {
             e.stopPropagation();
@@ -3110,6 +3176,11 @@
           const slotBtn = e.target.closest('[data-slot-sess]');
           if (slotBtn) {
             openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx));
+            return;
+          }
+          const inviteBtn = e.target.closest('[data-invite-session]');
+          if (inviteBtn) {
+            openInviteModal(inviteBtn.dataset.inviteSession);
             return;
           }
           const copyBtn = e.target.closest('[data-copy-session]');
@@ -3132,6 +3203,13 @@
             if (isEditorMode()) openNewSessionModal(addBtn.dataset.addOnDate);
             else openHostWhatsAppModal(null, addBtn.dataset.addOnDate);
           }
+        });
+
+        // Invite Text Modal copy button
+        document.getElementById('copyInviteTextBtn').addEventListener('click', () => {
+          const txt = document.getElementById('inviteTextArea').value;
+          navigator.clipboard.writeText(txt);
+          showToast('Invite text copied!');
         });
 
         // Slot Quick Modal Save/Clear (shown only in Editor Mode)

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v10",
-  "updatedAt": "2026-12-21T21:54:00+08:00",
-  "notes": "Added always-visible player search bar that highlights matching dates in amber across Split View, Full Grid, and List View, dims non-matching days, highlights matching names/slots, and shows clickable date pills."
+  "version": "2026.12.21-v11",
+  "updatedAt": "2026-12-21T23:34:00+08:00",
+  "notes": "Added Invite Text generator button and modal on every session card (Split, List, and Full Grid) auto-filling date, time, and venue into the invite post template."
 }
