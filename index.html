@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Badminton Schedule</title>
+
+  <!-- PWA & Mobile Home Screen App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Badminton" />
+  <meta name="application-name" content="Badminton" />
+  <meta id="metaThemeColor" name="theme-color" content="#059669" />
+
+  <!-- Dynamic PNG Icons & Web App Manifest (populated by Canvas engine on boot) -->
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+
+  <!-- Tailwind CSS & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Strict 7-Column Mon-Sun Grid Alignment (Zero header/column drift) */
+    .cal-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    /* Type A Compact Mobile Session Chip — Zero Ellipsis (...) on 360px–430px screens */
+    .chip-type-a {
+      padding: 2px 2px 2px 3.5px;
+      border-radius: 5px;
+      border-left-width: 3px;
+      border-left-style: solid;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .chip-time {
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .chip-slots {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.25px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .chip-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .chip-type-a {
+        padding: 3px 5px 3px 6px;
+        border-radius: 6px;
+      }
+      .chip-time {
+        font-size: 12px;
+        letter-spacing: -0.1px;
+      }
+      .chip-slots {
+        font-size: 11px;
+        gap: 4px;
+      }
+      .chip-dot {
+        width: 6px;
+        height: 6px;
+      }
+    }
+
+    .chip-search-hit {
+      outline: 2px solid #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .touch-scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.16s ease-out forwards;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .animate-toast {
+      animation: toastSlide 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <!-- ==================== 1-ROW ULTRA-COMPACT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-2xs">
+    <div class="max-w-[1440px] mx-auto px-2 sm:px-5 py-1.5">
+      <div class="flex items-center justify-between gap-1.5 whitespace-nowrap">
+        <!-- Left: Tappable 34x34 Custom App Icon + Compact Title -->
+        <button id="btnHeaderAppIcon" type="button" title="App Icon &amp; Phone Install" class="flex items-center gap-1.5 group focus:outline-none shrink-0">
+          <img id="headerAppIconImg" alt="App Icon" class="w-[34px] h-[34px] rounded-[9px] shadow-xs border border-slate-200/60 group-active:scale-95 transition object-cover" />
+          <div class="text-left leading-none">
+            <span class="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-900 block">Badminton</span>
+            <span class="hidden sm:block text-[10px] font-semibold text-slate-400 mt-0.5">Group Schedule &amp; Sync</span>
+          </div>
+        </button>
+
+        <!-- Right: Period Navigator + Today + App Install Trigger -->
+        <div class="flex items-center gap-1 shrink-0">
+          <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+            <button id="btnPrevPeriod" type="button" title="Previous period" class="w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="periodLabel" class="px-1 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-800 whitespace-nowrap tabular-nums select-none text-center min-w-[82px] sm:min-w-[110px]">21 Dec – 3 Jan</span>
+            <button id="btnNextPeriod" type="button" title="Next period" class="w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-white hover:text-slate-900 active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btnToday" type="button" class="px-1.5 sm:px-2.5 h-6 sm:h-7 text-[11px] sm:text-xs font-bold rounded-md bg-white text-emerald-700 border border-emerald-200/90 hover:bg-emerald-50 whitespace-nowrap transition">
+              Today
+            </button>
+          </div>
+
+          <button id="btnOpenInstallModal" type="button" title="App Icon &amp; Install on Phone" class="h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition flex items-center gap-1 text-[11px] sm:text-xs font-bold shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path stroke-linecap="round" d="M12 18h.01"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v6m0 0l-2.2-2.2M12 13l2.2-2.2"/></svg>
+            <span class="hidden md:inline">Install App</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1440px] mx-auto px-2 sm:px-5 pt-1.5 sm:pt-2.5 space-y-1.5 sm:space-y-2.5">
+
+    <!-- COMPACT CONTROL STRIP & 1-LINE LEGEND -->
+    <section class="bg-white rounded-xl border border-slate-200/90 p-1.5 shadow-2xs space-y-1.5">
+      <!-- Row 1: View Switcher (Month | 2 Weeks | 1 Week | List) + Split/Full + Search Toggle -->
+      <div class="flex items-center justify-between gap-1">
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/60 text-[11px] sm:text-xs font-bold flex-1 sm:flex-initial">
+          <button type="button" data-range="month" class="range-tab flex-1 sm:flex-initial px-1.5 sm:px-3 py-1 rounded-md whitespace-nowrap transition">Month</button>
+          <button type="button" data-range="2weeks" class="range-tab flex-1 sm:flex-initial px-1.5 sm:px-3 py-1 rounded-md whitespace-nowrap transition">2 Weeks</button>
+          <button type="button" data-range="1week" class="range-tab flex-1 sm:flex-initial px-1.5 sm:px-3 py-1 rounded-md whitespace-nowrap transition">1 Week</button>
+          <button type="button" data-range="list" class="range-tab flex-1 sm:flex-initial px-1.5 sm:px-3 py-1 rounded-md whitespace-nowrap transition">List</button>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnToggleLayout" type="button" title="Switch between Split View and Full-Text Grid" class="px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] sm:text-xs font-bold text-slate-700 flex items-center gap-1 whitespace-nowrap transition">
+            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/></svg>
+            <span id="layoutModeText">Split</span>
+          </button>
+
+          <button id="btnToggleFilterDrawer" type="button" title="Search &amp; Filters" class="px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] sm:text-xs font-bold text-slate-700 flex items-center gap-1 whitespace-nowrap transition">
+            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            <span class="hidden xs:inline sm:inline">Filter</span>
+            <span id="filterActiveBadge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold leading-tight">1</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Search & Status Filter Drawer -->
+      <div id="filterDrawer" class="hidden pt-1.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="relative flex-1">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+          <input id="inputSearch" type="text" placeholder="Search player or court (e.g. Julian, Bishan)..." class="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5">
+          <select id="selectVenueFilter" class="px-2 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-700 outline-none">
+            <option value="all">All Venues</option>
+          </select>
+
+          <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] font-bold">
+            <button type="button" data-status="all" class="status-filter-btn px-2 py-1 rounded-md transition">All</button>
+            <button type="button" data-status="open" class="status-filter-btn px-2 py-1 rounded-md transition">Open</button>
+            <button type="button" data-status="full" class="status-filter-btn px-2 py-1 rounded-md transition">Full</button>
+          </div>
+
+          <button id="btnResetFilters" type="button" class="text-[11px] font-bold text-rose-600 hover:underline px-1.5">Clear</button>
+        </div>
+      </div>
+
+      <!-- Row 2: Action Buttons (Text Sync + Add) & 1-Line Clickable Color Legend -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between sm:justify-start gap-1.5">
+          <button id="btnOpenTwoWayText" type="button" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-800 border border-teal-300/80 hover:bg-teal-100 active:scale-[0.99] transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-2xs">
+            <span class="text-sm leading-none font-extrabold text-teal-600">⇄</span>
+            <span>Text Sync</span>
+          </button>
+
+          <button id="btnQuickAddSession" type="button" class="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] transition flex items-center justify-center gap-1 whitespace-nowrap shadow-2xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            <span>Add</span>
+          </button>
+
+          <!-- More Menu (...) -->
+          <div class="relative shrink-0">
+            <button id="btnMoreMenu" type="button" title="More options" class="w-8 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center font-bold">
+              ⋯
+            </button>
+            <div id="moreMenuDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs font-semibold">
+              <div id="menuStatsLine" class="px-3.5 py-1.5 text-[11px] text-slate-400 border-b border-slate-100 font-medium"></div>
+              <button id="btnMenuInstallApp" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-800 flex items-center gap-2">
+                <span>📲 App Icon &amp; Phone Install</span>
+              </button>
+              <button id="btnExportJson" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2">
+                <span>📦 Export JSON Backup</span>
+              </button>
+              <label class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 flex items-center gap-2 cursor-pointer">
+                <span>📂 Import JSON Backup</span>
+                <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+              </label>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button id="btnOpenResetModal" type="button" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 flex items-center gap-2">
+                <span>🔄 Reset Demo Data (Dec 2026)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Line Clickable Venue Color Legend (~22px tall) -->
+        <div id="interactiveLegend" class="flex flex-wrap items-center gap-x-2 gap-y-1 px-0.5 py-0.5 text-[11px] leading-none select-none">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR GRID & SELECTED DAY DETAILS ROOT -->
+    <section id="calendarAndDetailRoot" class="space-y-2">
+      <!-- Rendered dynamically -->
+    </section>
+
+  </main>
+
+  <!-- ==================== APP ICON & PHONE INSTALL MODAL ==================== -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[94vh] flex flex-col overflow-hidden my-auto">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>📲</span> App Icon &amp; Phone Installation
+          </h2>
+          <p class="text-[11px] text-slate-500">Customize your Home Screen icon &amp; install as a full-screen mobile app</p>
+        </div>
+        <button id="btnCloseInstallModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- Live Phone Home Screen Icon Preview + Theme Picker -->
+        <div class="bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-4 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-inner">
+          <div class="flex flex-col items-center">
+            <div class="relative">
+              <img id="previewHomeIconImg" alt="Home Screen Icon Preview" class="w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] sm:rounded-[22px] shadow-2xl ring-2 ring-white/15 object-cover" />
+              <span class="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">HD</span>
+            </div>
+            <span class="mt-1.5 text-xs font-semibold tracking-tight text-white/95">Badminton</span>
+            <span class="text-[10px] text-slate-400">Home Screen Preview</span>
+          </div>
+
+          <div class="flex-1 w-full space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 text-center sm:text-left">Choose Icon Theme</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-icon-theme="emerald" class="icon-theme-btn p-2 rounded-xl border text-left transition flex flex-col items-center gap-1">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-900 border border-white/30 shadow-xs"></span>
+                <span class="text-[10.5px] font-bold leading-tight text-center">Emerald Court</span>
+              </button>
+              <button type="button" data-icon-theme="royal" class="icon-theme-btn p-2 rounded-xl border text-left transition flex flex-col items-center gap-1">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-400 to-blue-950 border border-white/30 shadow-xs"></span>
+                <span class="text-[10.5px] font-bold leading-tight text-center">Royal Stadium</span>
+              </button>
+              <button type="button" data-icon-theme="midnight" class="icon-theme-btn p-2 rounded-xl border text-left transition flex flex-col items-center gap-1">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-slate-700 to-slate-950 border border-amber-400/50 shadow-xs"></span>
+                <span class="text-[10.5px] font-bold leading-tight text-center">Midnight Gold</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Native PWA Install Button (Shown automatically when browser fires beforeinstallprompt) -->
+        <div id="nativeInstallBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-emerald-900">Ready to Install!</div>
+            <div class="text-[11px] text-emerald-700">Your browser supports direct 1-tap app installation.</div>
+          </div>
+          <button id="btnTriggerNativeInstall" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs shrink-0">
+            Install App Now
+          </button>
+        </div>
+
+        <!-- 1-Tap Downloads: Standalone App HTML (Ready for GitHub Pages / Local Phone File) + High-Res PNG Icons -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Download Standalone App &amp; Icons</div>
+          <button id="btnDownloadStandaloneHtml" type="button" class="w-full p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-between shadow-xs">
+            <span class="flex items-center gap-2">
+              <span class="text-base">🚀</span>
+              <span class="text-left">
+                <span class="block">Download Standalone App (index.html)</span>
+                <span class="block text-[10.5px] font-medium text-emerald-100">Includes your current schedule &amp; selected icon baked in</span>
+              </span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-white/20 text-[10.5px]">Save</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnDownloadIcon512" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span>🖼️</span>
+              <span>Icon 512×512 PNG</span>
+            </button>
+            <button id="btnDownloadIcon180" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span>🍎</span>
+              <span>iOS 180×180 PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Concise 3-Step Install Instructions for iPhone & Android -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/90 p-3 space-y-2.5 text-xs">
+          <div class="font-extrabold text-slate-800">How to Install as a Full-Screen Phone App:</div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            <strong>Tip:</strong> For a clean standalone URL outside this preview frame, upload <code class="bg-white px-1 py-0.5 rounded border border-slate-200 text-slate-800">index.html</code> to <strong>GitHub Pages</strong> (or Netlify Drop), open that link on your phone, then:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200/80 space-y-1">
+              <div class="font-extrabold text-slate-900 flex items-center gap-1">🤖 Android (Chrome)</div>
+              <ol class="text-[11px] text-slate-600 space-y-0.5 list-decimal list-inside">
+                <li>Open your hosted app link in <strong>Chrome</strong>.</li>
+                <li>Tap Menu <strong>⋮</strong> (top-right).</li>
+                <li>Tap <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+              </ol>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200/80 space-y-1">
+              <div class="font-extrabold text-slate-900 flex items-center gap-1">🍎 iPhone (Safari)</div>
+              <ol class="text-[11px] text-slate-600 space-y-0.5 list-decimal list-inside">
+                <li>Open your hosted app link in <strong>Safari</strong>.</li>
+                <li>Tap the <strong>Share</strong> button (square + arrow).</li>
+                <li>Tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/80 flex justify-end">
+        <button id="btnDoneInstallModal" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2-WAY LIST TEXT EXPORT & SYNC MODAL ==================== -->
+  <div id="twoWayModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span class="text-teal-600">⇄</span> 2-Way Group Chat Text Sync
+          </h2>
+          <p class="text-[11px] text-slate-500">Export upcoming sessions to WhatsApp/Telegram list format, or edit/paste text to sync back</p>
+        </div>
+        <button id="btnCloseTwoWay" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 overflow-y-auto space-y-3">
+        <!-- From Date Filter Bar -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <label for="exportFromDate" class="text-xs font-bold text-slate-700 whitespace-nowrap">From date:</label>
+            <input id="exportFromDate" type="date" class="px-2 py-1 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 outline-none" />
+            <div class="inline-flex items-center gap-1">
+              <button type="button" id="btnPresetToday" class="px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">From 21 Dec</button>
+              <button type="button" id="btnPresetTomorrow" class="px-2 py-1 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">From Tomorrow</button>
+              <button type="button" id="btnPresetAll" class="px-2 py-1 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">All Dates</button>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+            <input id="chkIncludeYear" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Include year</span>
+          </label>
+        </div>
+
+        <!-- Copy / Share / Paste Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnCopyExportText" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-2xs">
+              <span>📋 Copy Text</span>
+            </button>
+            <button type="button" id="btnShareExportText" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition flex items-center gap-1">
+              <span>📤 Share</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnPasteClipboard" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1">
+              <span>📥 Paste Clipboard</span>
+            </button>
+            <button type="button" id="btnReloadFromCalendar" title="Reload text from current calendar" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              ↻ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Way Editable Textarea -->
+        <div>
+          <textarea id="twoWayTextarea" rows="13" spellcheck="false" placeholder="21 Dec (Monday)&#10;6:30-8:30 PM&#10;Thomson CC Court 2&#10;1. Kai/Julian&#10;2. Nicky TS&#10;..." class="w-full p-3 text-xs font-mono leading-relaxed rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none resize-y"></textarea>
+
+          <!-- Live Parser Status Banner -->
+          <div id="twoWayPreviewBanner" class="mt-1.5 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11.5px] font-semibold text-emerald-900"></div>
+        </div>
+
+        <!-- Sync Mode Choice -->
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sync Mode (Text → Calendar):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-white cursor-pointer hover:border-emerald-400 transition">
+              <input type="radio" name="syncMode" value="merge" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+              <div class="text-xs leading-tight">
+                <div class="font-bold text-slate-800">Update / Merge Sessions (Recommended)</div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5">Matches by date + start time to update players/venue, adds new sessions, keeps other dates intact.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-lg border border-slate-200 bg-white cursor-pointer hover:border-amber-400 transition">
+              <input type="radio" name="syncMode" value="replace_from_date" class="mt-0.5 text-amber-600 focus:ring-amber-500" />
+              <div class="text-xs leading-tight">
+                <div class="font-bold text-slate-800">Replace From Selected Date Onwards</div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5">Keeps sessions before the selected date and replaces everything from that date onwards with this text.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between gap-2">
+        <button type="button" id="btnCancelTwoWay" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition">Close</button>
+        <button type="button" id="btnApplyTwoWay" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition shadow-sm flex items-center gap-1.5">
+          <span>⇄ Sync Text → Calendar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT SESSION MODAL ==================== -->
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[93vh] flex flex-col overflow-hidden my-auto">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div>
+          <h2 id="sessionModalTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Edit Session</h2>
+          <p class="text-[11px] text-slate-500">Update date, time, venue/courts, and player list</p>
+        </div>
+        <button id="btnCloseSessionModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Date *</label>
+            <input id="formDate" type="date" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Start Time *</label>
+            <input id="formStart" type="time" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">End Time *</label>
+            <input id="formEnd" type="time" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Venue &amp; Courts</label>
+            <input id="formVenue" type="text" list="venueSuggestions" placeholder="e.g. Thomson CC Court 2, Court 1..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" />
+            <datalist id="venueSuggestions">
+              <option value="Bishan CC Court 1 and Court 2"></option>
+              <option value="Bishan CC Court 1"></option>
+              <option value="Thomson CC Court 1"></option>
+              <option value="Thomson CC Court 2"></option>
+              <option value="Court 1"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Color Category</label>
+            <select id="formCategory" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:border-emerald-500 outline-none">
+              <option value="auto">Auto-detect from Venue</option>
+              <option value="bishan">Emerald — Bishan CC</option>
+              <option value="thomson">Royal Blue — Thomson CC</option>
+              <option value="tbd">Amber — TBD / Court Only</option>
+              <option value="other">Purple — Other Venue</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+          <div>
+            <span class="text-xs font-bold text-slate-800">Max Player Slots</span>
+            <p class="text-[10.5px] text-slate-500">Typically 6 slots for 1 court, 12 slots for 2 courts</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnCapDec" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100">-</button>
+            <input id="formCapacity" type="number" min="1" max="32" value="6" class="w-12 text-center py-1 text-xs font-extrabold rounded-lg border border-slate-200 bg-white outline-none" />
+            <button type="button" id="btnCapInc" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100">+</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-800">Numbered Player List</label>
+            <span id="formSlotBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0/6 signed up</span>
+          </div>
+          <div id="formSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Inline Delete Confirmation -->
+        <div id="modalDeleteConfirm" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-rose-800">Delete this session permanently?</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnCancelModalDelete" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700">Cancel</button>
+            <button type="button" id="btnConfirmModalDelete" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnModalCopy" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">📋 Copy</button>
+          <button type="button" id="btnModalDelete" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50">Delete</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnModalCancel" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200/60">Cancel</button>
+          <button type="button" id="btnModalSave" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs">Save Session</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET DEMO DATA MODAL ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-4 space-y-3.5">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold">!</div>
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Reset Demo Data?</h3>
+          <p class="text-xs text-slate-500 mt-1">Restore all 8 preloaded December 2026 badminton sessions and reset any local edits.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="btnConfirmReset" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastRoot" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script id="appMainScript">
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS, STORAGE KEYS & PRELOADED DECEMBER 2026 SCHEDULE
+      // =========================================================================
+      const STORAGE_KEY = 'badminton_hub_en_v1';
+      const ICON_THEME_KEY = 'badminton_hub_icon_theme_v1';
+      const DEMO_REF_DATE = '2026-12-21'; // Monday, 21 Dec 2026
+
+      /*__BAKED_SEED_START__*/
+      const SEED_SESSIONS = [
+        {
+          id: 's-20261220-1800',
+          date: '2026-12-20',
+          start: '18:00',
+          end: '20:00',
+          venue: 'Bishan CC Court 1 and Court 2',
+          category: 'bishan',
+          maxSlots: 12,
+          players: ['See+2', 'Julian', 'Yuan Song', 'Edmund', 'Sachin', 'Jay', 'Hans', 'Ming', 'Angel', 'See', 'See +1', 'See+3']
+        },
+        {
+          id: 's-20261221-1830',
+          date: '2026-12-21',
+          start: '18:30',
+          end: '20:30',
+          venue: 'Thomson CC Court 2',
+          category: 'thomson',
+          maxSlots: 6,
+          players: ['Kai/Julian', 'Nicky TS', 'Yuan Song', 'Zhao Wei', 'Jay', '']
+        },
+        {
+          id: 's-20261222-1930',
+          date: '2026-12-22',
+          start: '19:30',
+          end: '21:30',
+          venue: 'Thomson CC Court 1',
+          category: 'thomson',
+          maxSlots: 6,
+          players: ['SC', 'Louisa', 'Angel', 'Nicky TS', 'Yuan Song', 'Angel +1']
+        },
+        {
+          id: 's-20261224-1930',
+          date: '2026-12-24',
+          start: '19:30',
+          end: '21:30',
+          venue: 'Thomson CC Court 2',
+          category: 'thomson',
+          maxSlots: 6,
+          players: ['Ashley (F)', 'Wenkai', 'Julian', 'Andrian', 'Shu Hui (F)', '']
+        },
+        {
+          id: 's-20261227-1630',
+          date: '2026-12-27',
+          start: '16:30',
+          end: '18:30',
+          venue: 'Court 1',
+          category: 'tbd',
+          maxSlots: 6,
+          players: ['Julian', '', '', '', '', '']
+        },
+        {
+          id: 's-20261227-1830',
+          date: '2026-12-27',
+          start: '18:30',
+          end: '20:30',
+          venue: 'Court 1',
+          category: 'tbd',
+          maxSlots: 6,
+          players: ['Julian', '', '', '', '', '']
+        },
+        {
+          id: 's-20261228-1830',
+          date: '2026-12-28',
+          start: '18:30',
+          end: '20:30',
+          venue: 'Court 1',
+          category: 'tbd',
+          maxSlots: 6,
+          players: ['Julian', '', '', '', '', '']
+        },
+        {
+          id: 's-20261231-1530',
+          date: '2026-12-31',
+          start: '15:30',
+          end: '17:30',
+          venue: 'Court 1',
+          category: 'tbd',
+          maxSlots: 6,
+          players: ['Julian', '', '', '', '', '']
+        }
+      ];
+      const DEFAULT_ICON_THEME = 'emerald';
+      /*__BAKED_SEED_END__*/
+
+      const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const WEEKDAYS_SUN_FIRST_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const WEEKDAYS_SUN_FIRST_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const CATEGORY_STYLES = {
+        bishan: {
+          key: 'bishan',
+          legendLabel: 'Bishan CC',
+          badgeLabel: 'Bishan CC',
+          bg: '#ecfdf5',
+          border: '#10b981',
+          text: '#065f46',
+          swatch: '#10b981',
+          pill: 'bg-emerald-100 text-emerald-900 border-emerald-300/80'
+        },
+        thomson: {
+          key: 'thomson',
+          legendLabel: 'Thomson CC',
+          badgeLabel: 'Thomson CC',
+          bg: '#eff6ff',
+          border: '#3b82f6',
+          text: '#1e40af',
+          swatch: '#3b82f6',
+          pill: 'bg-blue-100 text-blue-900 border-blue-300/80'
+        },
+        tbd: {
+          key: 'tbd',
+          legendLabel: 'TBD / Court Only',
+          badgeLabel: 'Venue TBD',
+          bg: '#fffbeb',
+          border: '#f59e0b',
+          text: '#92400e',
+          swatch: '#f59e0b',
+          pill: 'bg-amber-100 text-amber-900 border-amber-300/80'
+        },
+        other: {
+          key: 'other',
+          legendLabel: 'Other Venue',
+          badgeLabel: 'Other Venue',
+          bg: '#f5f3ff',
+          border: '#8b5cf6',
+          text: '#5b21b6',
+          swatch: '#8b5cf6',
+          pill: 'bg-violet-100 text-violet-900 border-violet-300/80'
+        }
+      };
+
+      const ICON_THEMES = {
+        emerald: {
+          name: 'Emerald Court',
+          themeColor: '#059669',
+          gradStart: '#10b981',
+          gradMid: '#059669',
+          gradEnd: '#064e3b',
+          glow: 'rgba(167, 243, 208, 0.28)',
+          courtLine: 'rgba(255, 255, 255, 0.14)',
+          bandPrimary: '#f59e0b',
+          bandSecondary: '#10b981'
+        },
+        royal: {
+          name: 'Royal Stadium',
+          themeColor: '#2563eb',
+          gradStart: '#3b82f6',
+          gradMid: '#2563eb',
+          gradEnd: '#1e3a8a',
+          glow: 'rgba(191, 219, 254, 0.28)',
+          courtLine: 'rgba(255, 255, 255, 0.15)',
+          bandPrimary: '#fbbf24',
+          bandSecondary: '#2563eb'
+        },
+        midnight: {
+          name: 'Midnight Gold',
+          themeColor: '#0f172a',
+          gradStart: '#334155',
+          gradMid: '#1e293b',
+          gradEnd: '#090d16',
+          glow: 'rgba(251, 191, 36, 0.22)',
+          courtLine: 'rgba(251, 191, 36, 0.16)',
+          bandPrimary: '#f59e0b',
+          bandSecondary: '#eab308'
+        }
+      };
+
+      // =========================================================================
+      // 2. PROCEDURAL HIGH-RES PWA APP ICON ENGINE (512x512, 192x192, 180x180)
+      // =========================================================================
+      let generatedIcons = { png512: '', png192: '', png180: '' };
+      let deferredInstallPrompt = null;
+
+      function drawShuttlecockIconCanvas(size, themeKey) {
+        const theme = ICON_THEMES[themeKey] || ICON_THEMES.emerald;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const s = size / 512;
+
+        ctx.save();
+
+        // 1. Full-bleed rich sport gradient background (OS masks iOS/Android icons cleanly)
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, theme.gradStart);
+        bgGrad.addColorStop(0.52, theme.gradMid);
+        bgGrad.addColorStop(1, theme.gradEnd);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // 2. Soft stadium radial spotlight
+        const spot = ctx.createRadialGradient(size * 0.34, size * 0.28, size * 0.04, size * 0.5, size * 0.5, size * 0.65);
+        spot.addColorStop(0, theme.glow);
+        spot.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, size, size);
+
+        // 3. Subtle Badminton Court Lines Motif in background
+        ctx.strokeStyle = theme.courtLine;
+        ctx.lineWidth = 6 * s;
+        const pad = 44 * s;
+        // Outer court boundary
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, 72 * s);
+        ctx.stroke();
+
+        // Service & center T-lines
+        ctx.lineWidth = 4.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(pad, size * 0.66);
+        ctx.lineTo(size - pad, size * 0.66);
+        ctx.moveTo(size * 0.5, size * 0.66);
+        ctx.lineTo(size * 0.5, size - pad);
+        ctx.moveTo(pad, size * 0.32);
+        ctx.lineTo(size - pad, size * 0.32);
+        ctx.stroke();
+
+        // 4. Dynamic Angled Pro Feathered Shuttlecock in Center
+        ctx.translate(256 * s, 264 * s);
+        ctx.rotate(-32 * Math.PI / 180);
+
+        // Drop shadow for 3D depth
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+        ctx.shadowBlur = 22 * s;
+        ctx.shadowOffsetX = 6 * s;
+        ctx.shadowOffsetY = 12 * s;
+
+        // Skirt silhouette backdrop
+        const skirtGrad = ctx.createLinearGradient(-115 * s, -150 * s, 115 * s, 60 * s);
+        skirtGrad.addColorStop(0, '#ffffff');
+        skirtGrad.addColorStop(0.7, '#f8fafc');
+        skirtGrad.addColorStop(1, '#cbd5e1');
+
+        // Draw 5 distinct sculpted overlapping badminton feathers
+        const featherCount = 5;
+        const topSpread = 124 * s;
+        const baseSpread = 52 * s;
+        const topY = -155 * s;
+        const baseY = 58 * s;
+
+        for (let i = 0; i < featherCount; i++) {
+          const t0 = i / featherCount;
+          const t1 = (i + 1) / featherCount;
+          const tMid = (t0 + t1) / 2;
+
+          const bx0 = -baseSpread + t0 * (baseSpread * 2);
+          const bx1 = -baseSpread + t1 * (baseSpread * 2);
+          const tx0 = -topSpread + t0 * (topSpread * 2);
+          const tx1 = -topSpread + t1 * (topSpread * 2);
+          const txMid = -topSpread + tMid * (topSpread * 2);
+
+          ctx.beginPath();
+          ctx.moveTo(bx0, baseY);
+          ctx.lineTo(tx0 + 3 * s, topY + 14 * s);
+          ctx.quadraticCurveTo(txMid, topY - 12 * s, tx1 - 3 * s, topY + 14 * s);
+          ctx.lineTo(bx1, baseY);
+          ctx.closePath();
+
+          ctx.fillStyle = skirtGrad;
+          ctx.fill();
+
+          // Crisp feather edge definition
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 2.4 * s;
+          ctx.stroke();
+
+          // Central quill stem
+          ctx.beginPath();
+          ctx.moveTo((bx0 + bx1) * 0.5, baseY);
+          ctx.lineTo(txMid, topY + 2 * s);
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.9)';
+          ctx.lineWidth = 3.2 * s;
+          ctx.stroke();
+        }
+
+        // Cross-ribbed string bindings across feathers
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(-76 * s, -22 * s);
+        ctx.quadraticCurveTo(0, -14 * s, 76 * s, -22 * s);
+        ctx.moveTo(-94 * s, -68 * s);
+        ctx.quadraticCurveTo(0, -58 * s, 94 * s, -68 * s);
+        ctx.stroke();
+
+        // Cork Collar & Gold/Accent Championship Trim Band
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = 14 * s;
+        ctx.shadowOffsetX = 3 * s;
+        ctx.shadowOffsetY = 8 * s;
+
+        // Cork Dome (pointing downwards at +Y)
+        const corkGrad = ctx.createRadialGradient(-16 * s, 96 * s, 6 * s, 0, 102 * s, 66 * s);
+        corkGrad.addColorStop(0, '#ffffff');
+        corkGrad.addColorStop(0.68, '#f1f5f9');
+        corkGrad.addColorStop(1, '#94a3b8');
+
+        ctx.beginPath();
+        ctx.moveTo(-54 * s, 62 * s);
+        ctx.lineTo(54 * s, 62 * s);
+        ctx.lineTo(54 * s, 88 * s);
+        ctx.arc(0, 88 * s, 54 * s, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fillStyle = corkGrad;
+        ctx.fill();
+
+        // Gold Championship Ribbon Band on Cork
+        ctx.shadowColor = 'transparent';
+        const goldGrad = ctx.createLinearGradient(-55 * s, 60 * s, 55 * s, 78 * s);
+        goldGrad.addColorStop(0, '#fcd34d');
+        goldGrad.addColorStop(0.5, theme.bandPrimary);
+        goldGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = goldGrad;
+        ctx.beginPath();
+        ctx.roundRect(-55 * s, 56 * s, 110 * s, 18 * s, 5 * s);
+        ctx.fill();
+
+        // Specular highlight on cork tip
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.beginPath();
+        ctx.ellipse(-18 * s, 112 * s, 14 * s, 7 * s, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        return canvas.toDataURL('image/png');
+      }
+
+      function applyAppIconTheme(themeKey) {
+        const validKey = ICON_THEMES[themeKey] ? themeKey : 'emerald';
+        state.iconTheme = validKey;
+        try { localStorage.setItem(ICON_THEME_KEY, validKey); } catch (e) {}
+
+        generatedIcons.png512 = drawShuttlecockIconCanvas(512, validKey);
+        generatedIcons.png192 = drawShuttlecockIconCanvas(192, validKey);
+        generatedIcons.png180 = drawShuttlecockIconCanvas(180, validKey);
+
+        // Update <head> favicon, Apple Home Screen touch icon & theme-color
+        const themeObj = ICON_THEMES[validKey];
+        document.getElementById('metaThemeColor').setAttribute('content', themeObj.themeColor);
+        document.getElementById('dynamicFavicon').setAttribute('href', generatedIcons.png192);
+        document.getElementById('dynamicAppleIcon').setAttribute('href', generatedIcons.png180);
+
+        // Build & inject dynamic Web App Manifest Data URL
+        const manifest = {
+          name: 'Badminton Schedule',
+          short_name: 'Badminton',
+          description: 'Group Badminton Schedule, Slot Signup & 2-Way Chat Sync',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#f1f5f9',
+          theme_color: themeObj.themeColor,
+          icons: [
+            { src: generatedIcons.png192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: generatedIcons.png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+        document.getElementById('dynamicManifest').setAttribute('href', manifestUrl);
+
+        // Update visible header badge & modal preview images
+        document.getElementById('headerAppIconImg').src = generatedIcons.png192;
+        const previewImg = document.getElementById('previewHomeIconImg');
+        if (previewImg) previewImg.src = generatedIcons.png512;
+
+        // Highlight selected theme card in modal
+        document.querySelectorAll('.icon-theme-btn').forEach(btn => {
+          const active = btn.dataset.iconTheme === validKey;
+          btn.className = `icon-theme-btn p-2 rounded-xl border transition flex flex-col items-center gap-1 ${
+            active
+              ? 'border-emerald-400 bg-white/15 ring-2 ring-emerald-400/60 text-white'
+              : 'border-white/15 bg-white/5 hover:bg-white/10 text-slate-300'
+          }`;
+        });
+      }
+
+      // =========================================================================
+      // 3. DATE & TIME UTILITIES
+      // =========================================================================
+      function toDateStr(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dt, n) {
+        return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+      }
+
+      function getMonday(dt) {
+        const offset = (dt.getDay() + 6) % 7;
+        return addDays(dt, -offset);
+      }
+
+      // Reference "Today": If system date is in Dec 2026 use real local date; otherwise use DEMO_REF_DATE (2026-12-21) when viewing Dec 2026 demo
+      function getReferenceTodayStr() {
+        const realNow = toDateStr(new Date());
+        if (realNow.startsWith('2026-12')) return realNow;
+        // If user has sessions near realNow, respect realNow; else default to Monday 21 Dec 2026
+        return DEMO_REF_DATE;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Format 24h ("18:30", "20:30") -> "6:30-8:30 PM" (compact group-chat style) or spaced UI label
+      function formatRange12h(start24, end24, spaced = false) {
+        function parseHM(hm) {
+          const [hStr, mStr] = (hm || '18:00').split(':');
+          const h = parseInt(hStr, 10) || 0;
+          const m = mStr || '00';
+          const mer = h >= 12 ? 'PM' : 'AM';
+          let h12 = h % 12;
+          if (h12 === 0) h12 = 12;
+          return { h12, m, mer };
+        }
+        const s = parseHM(start24);
+        const e = parseHM(end24);
+        const sep = spaced ? ' – ' : '-';
+        if (s.mer === e.mer) {
+          return `${s.h12}:${s.m}${sep}${e.h12}:${e.m} ${e.mer}`;
+        }
+        return `${s.h12}:${s.m} ${s.mer}${sep}${e.h12}:${e.m} ${e.mer}`;
+      }
+
+      function detectCategoryFromVenue(venueStr) {
+        const v = (venueStr || '').trim().toLowerCase();
+        if (!v || /^courts?\s*\d+/i.test(v)) return 'tbd';
+        if (v.includes('bishan')) return 'bishan';
+        if (v.includes('thomson')) return 'thomson';
+        return 'other';
+      }
+
+      function getSessionStyle(session) {
+        const cat = session.category && CATEGORY_STYLES[session.category]
+          ? session.category
+          : detectCategoryFromVenue(session.venue);
+        return CATEGORY_STYLES[cat] || CATEGORY_STYLES.other;
+      }
+
+      function getFilledCount(session) {
+        return (session.players || []).filter(p => p && p.trim() !== '').length;
+      }
+
+      function getOpenCount(session) {
+        return Math.max(0, (session.maxSlots || 0) - getFilledCount(session));
+      }
+
+      // =========================================================================
+      // 4. APPLICATION STATE & LOCALSTORAGE
+      // =========================================================================
+      function loadSessionsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {
+          console.error('Failed loading schedule from storage:', e);
+        }
+        const copy = JSON.parse(JSON.stringify(SEED_SESSIONS));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(copy)); } catch (e) {}
+        return copy;
+      }
+
+      function loadIconThemeFromStorage() {
+        try {
+          const saved = localStorage.getItem(ICON_THEME_KEY);
+          if (saved && ICON_THEMES[saved]) return saved;
+        } catch (e) {}
+        return DEFAULT_ICON_THEME;
+      }
+
+      const isMobileScreen = window.innerWidth < 768;
+      const state = {
+        sessions: loadSessionsFromStorage(),
+        iconTheme: loadIconThemeFromStorage(),
+        rangeMode: isMobileScreen ? '2weeks' : 'month', // 'month' | '2weeks' | '1week' | 'list'
+        layoutMode: window.innerWidth < 900 ? 'split' : 'full', // 'split' | 'full'
+        anchorDate: DEMO_REF_DATE, // Start immediately at 2026-12-21 so Dec 2026 schedule is front & center
+        selectedDate: DEMO_REF_DATE,
+        searchQuery: '',
+        venueFilter: 'all', // 'all' | 'bishan' | 'thomson' | 'tbd' | 'other'
+        statusFilter: 'all', // 'all' | 'open' | 'full'
+        filterDrawerOpen: false,
+        inlineSlotEdit: null, // { sessionId, slotIndex }
+        inlineDeleteConfirmId: null,
+        editingSessionId: null,
+        parsedTwoWay: []
+      };
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessions));
+        } catch (e) {
+          console.error('Failed saving schedule:', e);
+        }
+      }
+
+      // =========================================================================
+      // 5. SEARCH, FILTERING & VISIBLE CALENDAR WINDOW
+      // =========================================================================
+      function matchesSearch(session, q) {
+        if (!q) return false;
+        const low = q.toLowerCase();
+        return (session.players || []).some(p => p && p.toLowerCase().includes(low))
+          || (session.venue || '').toLowerCase().includes(low);
+      }
+
+      function highlightText(text, q) {
+        const safe = escapeHtml(text);
+        if (!q || !q.trim()) return safe;
+        const esc = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(`(${esc})`, 'gi'), '<mark class="bg-amber-300 text-slate-900 rounded px-0.5 font-bold">$1</mark>');
+      }
+
+      function filterSessions(list) {
+        const q = state.searchQuery.trim();
+        return list.filter(s => {
+          if (state.venueFilter !== 'all') {
+            const cat = getSessionStyle(s).key;
+            if (cat !== state.venueFilter) return false;
+          }
+          const open = getOpenCount(s);
+          if (state.statusFilter === 'open' && open === 0) return false;
+          if (state.statusFilter === 'full' && open > 0) return false;
+          if (q && !matchesSearch(s, q)) return false;
+          return true;
+        });
+      }
+
+      function sortSessions(list) {
+        return list.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
+      }
+
+      function getVisibleWindow() {
+        const anchor = parseDateStr(state.anchorDate);
+
+        if (state.rangeMode === 'month' || state.rangeMode === 'list') {
+          const y = anchor.getFullYear();
+          const m = anchor.getMonth();
+          const first = new Date(y, m, 1);
+          const last = new Date(y, m + 1, 0);
+          const startGrid = getMonday(first);
+          const endOffset = 6 - ((last.getDay() + 6) % 7);
+          const endGrid = addDays(last, endOffset);
+
+          const days = [];
+          for (let d = new Date(startGrid); d <= endGrid; d = addDays(d, 1)) {
+            days.push({
+              dateStr: toDateStr(d),
+              dateObj: new Date(d),
+              inMonth: d.getMonth() === m
+            });
+          }
+          return {
+            startStr: toDateStr(first),
+            endStr: toDateStr(last),
+            gridStartStr: toDateStr(startGrid),
+            gridEndStr: toDateStr(endGrid),
+            label: `${MONTHS_SHORT[m]} ${y}`,
+            days
+          };
+        }
+
+        const span = state.rangeMode === '2weeks' ? 14 : 7;
+        const startMon = getMonday(anchor);
+        const endSun = addDays(startMon, span - 1);
+        const days = [];
+        for (let i = 0; i < span; i++) {
+          const d = addDays(startMon, i);
+          days.push({ dateStr: toDateStr(d), dateObj: d, inMonth: true });
+        }
+
+        const sLabel = `${startMon.getDate()} ${MONTHS_SHORT[startMon.getMonth()]}`;
+        const eLabel = `${endSun.getDate()} ${MONTHS_SHORT[endSun.getMonth()]}`;
+        return {
+          startStr: toDateStr(startMon),
+          endStr: toDateStr(endSun),
+          gridStartStr: toDateStr(startMon),
+          gridEndStr: toDateStr(endSun),
+          label: `${sLabel} – ${eLabel}`,
+          days
+        };
+      }
+
+      // =========================================================================
+      // 6. MAIN RENDER DISPATCHER
+      // =========================================================================
+      function renderApp() {
+        const win = getVisibleWindow();
+        const refToday = getReferenceTodayStr();
+
+        // Keep selectedDate visible when stepping periods
+        if (state.rangeMode !== 'list') {
+          const inGrid = win.days.some(d => d.dateStr === state.selectedDate);
+          if (!inGrid) {
+            const winSessions = sortSessions(filterSessions(
+              state.sessions.filter(s => s.date >= win.startStr && s.date <= win.endStr)
+            ));
+            state.selectedDate = winSessions.length > 0 ? winSessions[0].date : win.startStr;
+          }
+        }
+
+        renderTopControls(win);
+        renderClickableLegend();
+
+        const rangeStart = state.rangeMode === 'list' ? win.startStr : win.gridStartStr;
+        const rangeEnd = state.rangeMode === 'list' ? win.endStr : win.gridEndStr;
+        const visibleSessions = sortSessions(
+          filterSessions(state.sessions.filter(s => s.date >= rangeStart && s.date <= rangeEnd))
+        );
+
+        const periodSessions = visibleSessions.filter(s => s.date >= win.startStr && s.date <= win.endStr);
+        const filledSum = periodSessions.reduce((acc, s) => acc + getFilledCount(s), 0);
+        const capSum = periodSessions.reduce((acc, s) => acc + (s.maxSlots || 0), 0);
+        document.getElementById('menuStatsLine').textContent = `${win.label}: ${periodSessions.length} sessions • ${filledSum}/${capSum} slots`;
+
+        if (state.rangeMode === 'list') {
+          renderListView(periodSessions, win, refToday);
+        } else if (state.layoutMode === 'split') {
+          renderSplitView(win, visibleSessions, refToday);
+        } else {
+          renderFullGridView(win, visibleSessions, refToday);
+        }
+      }
+
+      function renderTopControls(win) {
+        document.getElementById('periodLabel').textContent = win.label;
+
+        document.querySelectorAll('.range-tab').forEach(btn => {
+          const active = btn.dataset.range === state.rangeMode;
+          btn.className = `range-tab flex-1 sm:flex-initial px-1.5 sm:px-3 py-1 rounded-md whitespace-nowrap transition ${
+            active ? 'bg-white text-emerald-700 shadow-2xs font-extrabold' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+
+        const layoutBtn = document.getElementById('btnToggleLayout');
+        layoutBtn.classList.toggle('hidden', state.rangeMode === 'list');
+        document.getElementById('layoutModeText').textContent = state.layoutMode === 'split' ? 'Split' : 'Full Grid';
+
+        let activeFilters = 0;
+        if (state.searchQuery.trim()) activeFilters++;
+        if (state.venueFilter !== 'all') activeFilters++;
+        if (state.statusFilter !== 'all') activeFilters++;
+
+        const badge = document.getElementById('filterActiveBadge');
+        badge.textContent = String(activeFilters);
+        badge.classList.toggle('hidden', activeFilters === 0);
+
+        document.getElementById('filterDrawer').classList.toggle('hidden', !state.filterDrawerOpen);
+
+        const select = document.getElementById('selectVenueFilter');
+        select.innerHTML = `
+          <option value="all">All Venues</option>
+          <option value="bishan">Bishan CC</option>
+          <option value="thomson">Thomson CC</option>
+          <option value="tbd">TBD / Court Only</option>
+          <option value="other">Other Venue</option>
+        `;
+        select.value = state.venueFilter;
+
+        document.querySelectorAll('.status-filter-btn').forEach(btn => {
+          const active = btn.dataset.status === state.statusFilter;
+          btn.className = `status-filter-btn px-2 py-1 rounded-md transition ${
+            active ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+      }
+
+      function renderClickableLegend() {
+        const legend = document.getElementById('interactiveLegend');
+        const keys = ['bishan', 'thomson', 'tbd'];
+        const hasOther = state.sessions.some(s => getSessionStyle(s).key === 'other');
+        if (hasOther) keys.push('other');
+
+        let html = keys.map(k => {
+          const st = CATEGORY_STYLES[k];
+          const active = state.venueFilter === k;
+          const cls = active
+            ? 'ring-2 ring-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md font-extrabold text-slate-900'
+            : 'opacity-90 hover:opacity-100 px-1 py-0.5 rounded hover:bg-slate-100 text-slate-700 font-semibold';
+          return `
+            <button type="button" data-legend-cat="${k}" title="Filter by ${escapeHtml(st.legendLabel)}" class="inline-flex items-center gap-1 transition ${cls}">
+              <span class="w-2.5 h-2.5 rounded-[3px] shrink-0" style="background:${st.swatch}"></span>
+              <span>${escapeHtml(st.legendLabel)}</span>
+            </button>
+          `;
+        }).join('');
+
+        html += `
+          <span class="text-slate-300">|</span>
+          <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Open
+          </span>
+          <span class="inline-flex items-center gap-1 text-slate-600 font-medium">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>Full
+          </span>
+        `;
+
+        legend.innerHTML = html;
+        legend.querySelectorAll('[data-legend-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.legendCat;
+            state.venueFilter = state.venueFilter === k ? 'all' : k;
+            renderApp();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 6A. SPLIT VIEW (MON -> SUN COMPACT TYPE-A GRID + INLINE DETAIL PANEL)
+      // =========================================================================
+      function renderSplitView(win, visibleSessions, refToday) {
+        const root = document.getElementById('calendarAndDetailRoot');
+        const q = state.searchQuery.trim();
+        const byDate = {};
+        visibleSessions.forEach(s => {
+          if (!byDate[s.date]) byDate[s.date] = [];
+          byDate[s.date].push(s);
+        });
+
+        const weeks = [];
+        for (let i = 0; i < win.days.length; i += 7) {
+          weeks.push(win.days.slice(i, i + 7));
+        }
+
+        let calHtml = `
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <!-- Aligned Mon-Sun Header -->
+            <div class="cal-grid-7 border-b border-slate-200 bg-slate-50">
+              ${WEEKDAYS_SHORT.map((d, idx) => `
+                <div class="py-1.5 text-center text-[11px] sm:text-xs font-extrabold tracking-tight ${idx >= 5 ? 'text-emerald-700 bg-emerald-50/50' : 'text-slate-600'}">
+                  ${d}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Aligned 7-Column Week Rows -->
+            <div class="divide-y divide-slate-200/75">
+        `;
+
+        weeks.forEach(week => {
+          const hasSessions = week.some(d => (byDate[d.dateStr] || []).length > 0);
+          let minH = 'min-h-[54px] sm:min-h-[76px]';
+          if (state.rangeMode === 'month') {
+            minH = hasSessions ? 'min-h-[60px] sm:min-h-[84px]' : 'min-h-[34px] sm:min-h-[44px]';
+          } else if (state.rangeMode === '2weeks') {
+            minH = 'min-h-[68px] sm:min-h-[94px]';
+          } else if (state.rangeMode === '1week') {
+            minH = 'min-h-[82px] sm:min-h-[112px]';
+          }
+
+          calHtml += `<div class="cal-grid-7 divide-x divide-slate-200/75 ${minH}">`;
+
+          week.forEach((cell, colIdx) => {
+            const daySessions = byDate[cell.dateStr] || [];
+            const isToday = cell.dateStr === refToday;
+            const isSelected = cell.dateStr === state.selectedDate;
+            const isWeekend = colIdx >= 5;
+
+            let cellBg = isWeekend ? 'bg-slate-50/35' : 'bg-white';
+            if (!cell.inMonth && state.rangeMode === 'month') cellBg = 'bg-slate-50/90 opacity-45';
+            if (isSelected) cellBg = 'bg-emerald-50/70 ring-2 ring-inset ring-emerald-500 z-10';
+
+            const dayNum = cell.dateObj.getDate();
+            const dayLabel = dayNum === 1 ? `1 ${MONTHS_SHORT[cell.dateObj.getMonth()]}` : String(dayNum);
+
+            calHtml += `
+              <div data-pick-date="${cell.dateStr}" class="p-[2px] sm:p-1.5 flex flex-col gap-[2px] sm:gap-1 cursor-pointer transition-colors ${cellBg}">
+                <div class="flex items-center justify-between px-0.5 pt-0.5">
+                  ${isToday
+                    ? `<span class="inline-flex items-center justify-center min-w-[19px] h-[19px] px-1 sm:w-6 sm:h-6 rounded-full bg-emerald-600 text-white text-[10.5px] sm:text-xs font-extrabold leading-none tabular-nums">${dayNum}</span>`
+                    : `<span class="text-[10.5px] sm:text-xs leading-none tabular-nums whitespace-nowrap ${isSelected ? 'font-extrabold text-emerald-800' : 'font-bold text-slate-700'}">${dayLabel}</span>`
+                  }
+                </div>
+
+                <div class="flex flex-col gap-[2px] sm:gap-1 flex-1 min-w-0">
+                  ${daySessions.map(s => renderTypeAChip(s, q)).join('')}
+                </div>
+              </div>
+            `;
+          });
+
+          calHtml += `</div>`;
+        });
+
+        calHtml += `</div></div>`;
+
+        // Selected Day Detail Panel immediately underneath
+        const selectedSessions = sortSessions(
+          filterSessions(state.sessions.filter(s => s.date === state.selectedDate))
+        );
+        const detailHtml = renderSelectedDayPanel(state.selectedDate, selectedSessions, refToday, q);
+
+        root.innerHTML = calHtml + detailHtml;
+        bindSplitAndInlineEvents(root);
+      }
+
+      // Type A Session Chip: Strictly 24h Start Time + Status Dot + Filled/Max (NO venue text inside chip)
+      function renderTypeAChip(session, q) {
+        const st = getSessionStyle(session);
+        const filled = getFilledCount(session);
+        const max = session.maxSlots || 0;
+        const isFull = filled >= max;
+        const dotColor = isFull ? '#ef4444' : '#10b981';
+        const hitCls = (q && matchesSearch(session, q)) ? 'chip-search-hit' : '';
+
+        return `
+          <div class="chip-type-a ${hitCls}" style="background-color:${st.bg}; border-left-color:${st.border}; color:${st.text};">
+            <div class="chip-time">${escapeHtml(session.start || '--:--')}</div>
+            <div class="chip-slots">
+              <span class="chip-dot" style="background-color:${dotColor};"></span>
+              <span>${filled}/${max}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSelectedDayPanel(dateStr, sessions, refToday, q) {
+        const dt = parseDateStr(dateStr);
+        const dateHeading = `${WEEKDAYS_SUN_FIRST_SHORT[dt.getDay()]}, ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${dt.getFullYear()}`;
+        const isToday = dateStr === refToday;
+
+        let bodyHtml = '';
+        if (sessions.length === 0) {
+          bodyHtml = `
+            <div class="py-4 text-center text-xs text-slate-400 font-medium">
+              No sessions scheduled on this day. Tap <strong class="text-emerald-700">+ Add Session</strong> to create one.
+            </div>
+          `;
+        } else {
+          bodyHtml = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">` +
+            sessions.map(s => renderInteractiveSessionCard(s, q)).join('') +
+            `</div>`;
+        }
+
+        // Single-line header: Selected Date + Today badge on left, "+ Add Session" on right on SAME row
+        return `
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-2.5 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${dateHeading}</h2>
+                ${isToday ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full shrink-0">Today</span>' : ''}
+              </div>
+              <button type="button" data-add-on-date="${dateStr}" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1 shrink-0 whitespace-nowrap shadow-2xs">
+                <span>+ Add Session</span>
+              </button>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }
+
+      function renderInteractiveSessionCard(s, q) {
+        const st = getSessionStyle(s);
+        const filled = getFilledCount(s);
+        const max = s.maxSlots || 0;
+        const open = Math.max(0, max - filled);
+        const isFull = open === 0;
+        const venueDisplay = (s.venue || '').trim() || 'Venue TBD';
+        const time12 = formatRange12h(s.start, s.end, true);
+        const isConfirmingDelete = state.inlineDeleteConfirmId === s.id;
+        const spotText = isFull ? `${filled}/${max} • Full` : `${filled}/${max} • ${open} ${open === 1 ? 'spot' : 'spots'} left`;
+
+        let slotsHtml = '';
+        for (let i = 0; i < max; i++) {
+          const player = (s.players && s.players[i]) ? s.players[i].trim() : '';
+          const isEditingThis = state.inlineSlotEdit && state.inlineSlotEdit.sessionId === s.id && state.inlineSlotEdit.slotIndex === i;
+
+          if (isEditingThis) {
+            slotsHtml += `
+              <div class="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-white border-2 border-emerald-500 shadow-2xs">
+                <span class="text-[10.5px] font-bold text-slate-400 w-4 text-right shrink-0">${i + 1}.</span>
+                <input id="inlineSlotInput" type="text" value="${escapeHtml(player)}" placeholder="Player name..." class="w-full min-w-0 text-xs font-semibold text-slate-900 outline-none bg-transparent" />
+                <button type="button" data-save-inline="${s.id}" data-slot-idx="${i}" class="w-5 h-5 rounded bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</button>
+              </div>
+            `;
+          } else if (player) {
+            const hit = q && player.toLowerCase().includes(q.toLowerCase());
+            slotsHtml += `
+              <div class="group flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/70 text-xs transition ${hit ? 'ring-2 ring-amber-400 bg-amber-50' : ''}">
+                <button type="button" data-start-inline="${s.id}" data-slot-idx="${i}" class="flex items-center gap-1 min-w-0 flex-1 text-left">
+                  <span class="text-[10.5px] font-bold text-slate-400 w-4 text-right shrink-0 tabular-nums">${i + 1}.</span>
+                  <span class="font-semibold text-slate-800 truncate">${highlightText(player, q)}</span>
+                </button>
+                <button type="button" data-clear-inline="${s.id}" data-slot-idx="${i}" title="Remove player" class="w-4 h-4 rounded text-slate-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center shrink-0 text-xs leading-none">×</button>
+              </div>
+            `;
+          } else {
+            slotsHtml += `
+              <button type="button" data-start-inline="${s.id}" data-slot-idx="${i}" class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg border border-dashed border-emerald-300/90 bg-emerald-50/30 hover:bg-emerald-50 text-xs text-left transition">
+                <span class="flex items-center gap-1 min-w-0">
+                  <span class="text-[10.5px] font-bold text-emerald-600/70 w-4 text-right shrink-0 tabular-nums">${i + 1}.</span>
+                  <span class="text-[11px] italic text-emerald-700/85 truncate">Open slot</span>
+                </span>
+                <span class="text-[10px] font-extrabold text-emerald-700 shrink-0">+ Join</span>
+              </button>
+            `;
+          }
+        }
+
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3 shadow-2xs space-y-2" style="border-left: 4px solid ${st.border};">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${st.pill}">${highlightText(venueDisplay, q)}</span>
+                  <span class="text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-full ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
+                    ${spotText}
+                  </span>
+                </div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">
+                  ${escapeHtml(time12)} <span class="text-[11px] font-semibold text-slate-400">(${escapeHtml(s.start)}–${escapeHtml(s.end)})</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-copy-one="${s.id}" title="Copy session text" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Copy</button>
+                <button type="button" data-edit-one="${s.id}" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">Edit</button>
+                <button type="button" data-ask-del="${s.id}" title="Delete session" class="px-1.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-bold transition">Delete</button>
+              </div>
+            </div>
+
+            ${isConfirmingDelete ? `
+              <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
+                <span class="font-bold text-rose-800">Delete this session?</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-cancel-del="${s.id}" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-700">Cancel</button>
+                  <button type="button" data-confirm-del="${s.id}" class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">Confirm</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 2-Column Numbered Player Grid with 1-Tap Inline Join/Edit -->
+            <div class="grid grid-cols-2 gap-1.5">
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      function bindSplitAndInlineEvents(container) {
+        container.querySelectorAll('[data-pick-date]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.selectedDate = el.dataset.pickDate;
+            state.inlineSlotEdit = null;
+            state.inlineDeleteConfirmId = null;
+            renderApp();
+          });
+        });
+
+        container.querySelectorAll('[data-add-on-date]').forEach(btn => {
+          btn.addEventListener('click', () => openSessionModal(null, btn.dataset.addOnDate));
+        });
+
+        container.querySelectorAll('[data-copy-one]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = state.sessions.find(x => x.id === btn.dataset.copyOne);
+            if (s) copyTextToClipboard(formatSingleSessionText(s, false), 'Session copied to clipboard!');
+          });
+        });
+
+        container.querySelectorAll('[data-edit-one]').forEach(btn => {
+          btn.addEventListener('click', () => openSessionModal(btn.dataset.editOne));
+        });
+
+        container.querySelectorAll('[data-ask-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.inlineDeleteConfirmId = btn.dataset.askDel;
+            renderApp();
+          });
+        });
+
+        container.querySelectorAll('[data-cancel-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.inlineDeleteConfirmId = null;
+            renderApp();
+          });
+        });
+
+        container.querySelectorAll('[data-confirm-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.confirmDel;
+            state.sessions = state.sessions.filter(x => x.id !== id);
+            state.inlineDeleteConfirmId = null;
+            saveToStorage();
+            renderApp();
+            showToast('Session deleted.');
+          });
+        });
+
+        // Instant 1-tap inline slot signup / edit
+        container.querySelectorAll('[data-start-inline]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.inlineSlotEdit = {
+              sessionId: btn.dataset.startInline,
+              slotIndex: parseInt(btn.dataset.slotIdx, 10)
+            };
+            renderApp();
+            const inp = document.getElementById('inlineSlotInput');
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-clear-inline]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const s = state.sessions.find(x => x.id === btn.dataset.clearInline);
+            const idx = parseInt(btn.dataset.slotIdx, 10);
+            if (s && s.players) {
+              s.players[idx] = '';
+              saveToStorage();
+              renderApp();
+              showToast(`Cleared slot #${idx + 1}`);
+            }
+          });
+        });
+
+        const inlineInput = document.getElementById('inlineSlotInput');
+        if (inlineInput && state.inlineSlotEdit) {
+          const commitInline = () => {
+            if (!state.inlineSlotEdit) return;
+            const { sessionId, slotIndex } = state.inlineSlotEdit;
+            const s = state.sessions.find(x => x.id === sessionId);
+            if (s) {
+              while (s.players.length < s.maxSlots) s.players.push('');
+              s.players[slotIndex] = inlineInput.value.trim();
+              saveToStorage();
+            }
+            state.inlineSlotEdit = null;
+            renderApp();
+          };
+
+          inlineInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitInline();
+            } else if (e.key === 'Escape') {
+              state.inlineSlotEdit = null;
+              renderApp();
+            }
+          });
+
+          container.querySelectorAll('[data-save-inline]').forEach(b => {
+            b.addEventListener('click', commitInline);
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6B. FULL GRID VIEW (MIN-WIDTH 880PX MON -> SUN WITH FULL PLAYER LISTS)
+      // =========================================================================
+      function renderFullGridView(win, visibleSessions, refToday) {
+        const root = document.getElementById('calendarAndDetailRoot');
+        const q = state.searchQuery.trim();
+        const byDate = {};
+        visibleSessions.forEach(s => {
+          if (!byDate[s.date]) byDate[s.date] = [];
+          byDate[s.date].push(s);
+        });
+
+        const weeks = [];
+        for (let i = 0; i < win.days.length; i += 7) {
+          weeks.push(win.days.slice(i, i + 7));
+        }
+
+        let html = `
+          <div class="lg:hidden text-center text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2">
+            ← Swipe horizontally to view all 7 Mon–Sun columns, or tap "Full Grid" to switch to Split View →
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs touch-scroll-x">
+            <div class="min-w-[880px]">
+              <div class="cal-grid-7 border-b border-slate-200 bg-slate-50">
+                ${WEEKDAYS_SHORT.map((d, idx) => `
+                  <div class="py-2 text-center text-xs font-extrabold ${idx >= 5 ? 'text-emerald-700 bg-emerald-50/50' : 'text-slate-600'}">${d}</div>
+                `).join('')}
+              </div>
+              <div class="divide-y divide-slate-200/80">
+        `;
+
+        weeks.forEach(week => {
+          const hasAny = week.some(d => (byDate[d.dateStr] || []).length > 0);
+          const minH = hasAny ? 'min-h-[155px]' : 'min-h-[54px]';
+          html += `<div class="cal-grid-7 divide-x divide-slate-200/80 ${minH}">`;
+
+          week.forEach((cell, colIdx) => {
+            const list = byDate[cell.dateStr] || [];
+            const isToday = cell.dateStr === refToday;
+            let bg = colIdx >= 5 ? 'bg-slate-50/35' : 'bg-white';
+            if (!cell.inMonth && state.rangeMode === 'month') bg = 'bg-slate-50/80 opacity-45';
+            if (isToday) bg = 'bg-emerald-50/40 ring-1 ring-inset ring-emerald-300';
+
+            const dayNum = cell.dateObj.getDate();
+            const dayText = (dayNum === 1 && !isToday) ? `1 ${MONTHS_SHORT[cell.dateObj.getMonth()]}` : String(dayNum);
+
+            html += `
+              <div class="p-1.5 flex flex-col gap-1.5 ${bg}">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center justify-center ${isToday ? 'w-6 h-6 rounded-full bg-emerald-600 text-white' : 'text-slate-700'} text-xs font-extrabold tabular-nums">
+                    ${dayText}
+                  </span>
+                  <button type="button" data-add-on-date="${cell.dateStr}" title="Add session" class="w-5 h-5 rounded hover:bg-emerald-100 text-slate-400 hover:text-emerald-700 font-bold text-xs leading-none">+</button>
+                </div>
+                <div class="space-y-1.5">
+                  ${list.map(s => renderFullGridCard(s, q)).join('')}
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        });
+
+        html += `</div></div></div>`;
+        root.innerHTML = html;
+
+        root.querySelectorAll('[data-full-card]').forEach(el => {
+          el.addEventListener('click', () => openSessionModal(el.dataset.fullCard));
+        });
+        root.querySelectorAll('[data-add-on-date]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSessionModal(null, btn.dataset.addOnDate);
+          });
+        });
+      }
+
+      function renderFullGridCard(s, q) {
+        const st = getSessionStyle(s);
+        const filled = getFilledCount(s);
+        const max = s.maxSlots || 0;
+        const isFull = filled >= max;
+        const venueLabel = (s.venue || '').trim() || 'Venue TBD';
+        const time12 = formatRange12h(s.start, s.end, false);
+
+        let rows = '';
+        for (let i = 0; i < max; i++) {
+          const p = (s.players && s.players[i]) ? s.players[i].trim() : '';
+          rows += `
+            <div class="flex items-baseline gap-1 text-[10.5px] leading-tight truncate">
+              <span class="text-slate-400 font-bold w-3.5 text-right shrink-0">${i + 1}.</span>
+              ${p ? `<span class="font-semibold text-slate-800 truncate">${highlightText(p, q)}</span>` : `<span class="italic text-slate-300">Open</span>`}
+            </div>
+          `;
+        }
+
+        return `
+          <div data-full-card="${s.id}" class="cursor-pointer rounded-lg border border-slate-200 bg-white hover:border-emerald-400 hover:shadow-sm p-1.5 space-y-1 transition" style="border-left: 3.5px solid ${st.border};">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10.5px] font-extrabold text-slate-900 tabular-nums truncate">${escapeHtml(time12)}</span>
+              <span class="text-[9.5px] font-extrabold px-1 py-0.2 rounded shrink-0 ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">${filled}/${max}</span>
+            </div>
+            <div class="text-[10px] font-bold truncate" style="color:${st.text}">${highlightText(venueLabel, q)}</div>
+            <div class="${max > 6 ? 'grid grid-cols-2 gap-x-1' : 'space-y-0.5'} pt-0.5 border-t border-slate-100">${rows}</div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 6C. LIST VIEW (CHRONOLOGICAL GROUPED BY DATE WITH INLINE SLOT SIGNUP)
+      // =========================================================================
+      function renderListView(sessions, win, refToday) {
+        const root = document.getElementById('calendarAndDetailRoot');
+        const q = state.searchQuery.trim();
+
+        if (sessions.length === 0) {
+          root.innerHTML = `
+            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-400 font-semibold">
+              No badminton sessions found in ${escapeHtml(win.label)}.
+            </div>
+          `;
+          return;
+        }
+
+        // Group chronologically by date
+        const grouped = {};
+        sessions.forEach(s => {
+          if (!grouped[s.date]) grouped[s.date] = [];
+          grouped[s.date].push(s);
+        });
+
+        let html = `<div class="space-y-3">`;
+        Object.keys(grouped).sort().forEach(dStr => {
+          const dt = parseDateStr(dStr);
+          const isToday = dStr === refToday;
+          const dateLabel = `${WEEKDAYS_SUN_FIRST_FULL[dt.getDay()]}, ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${dt.getFullYear()}`;
+          html += `
+            <div class="bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-3.5 shadow-2xs space-y-2">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${dateLabel}</h3>
+                  ${isToday ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">Today</span>' : ''}
+                </div>
+                <button type="button" data-add-on-date="${dStr}" class="text-[11px] font-bold text-emerald-700 hover:underline">+ Add Session</button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                ${grouped[dStr].map(s => renderInteractiveSessionCard(s, q)).join('')}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        root.innerHTML = html;
+        bindSplitAndInlineEvents(root);
+      }
+
+      // =========================================================================
+      // 7. TWO-WAY GROUP CHAT TEXT EXPORT & IMPORT PARSER
+      // =========================================================================
+      function formatSingleSessionText(session, includeYear) {
+        const dt = parseDateStr(session.date);
+        const day = dt.getDate();
+        const mon = MONTHS_SHORT[dt.getMonth()];
+        const wk = WEEKDAYS_SUN_FIRST_FULL[dt.getDay()];
+        const yr = includeYear ? ` ${dt.getFullYear()}` : '';
+
+        const lines = [`${day} ${mon}${yr} (${wk})`];
+        const time12 = formatRange12h(session.start, session.end, false);
+        const venue = (session.venue || '').trim();
+        const cat = getSessionStyle(session).key;
+
+        if (cat === 'tbd' && venue) {
+          // Matches original format for Court-only sessions e.g. "4:30-6:30 PM Court 1"
+          lines.push(`${time12} ${venue}`);
+        } else {
+          lines.push(time12);
+          if (venue) lines.push(venue);
+        }
+
+        const max = session.maxSlots || (session.players ? session.players.length : 6);
+        for (let i = 0; i < max; i++) {
+          const p = (session.players && session.players[i]) ? session.players[i].trim() : '';
+          lines.push(p ? `${i + 1}. ${p}` : `${i + 1}. `);
+        }
+        return lines.join('\n');
+      }
+
+      function generateExportText(fromDateStr, includeYear) {
+        const list = sortSessions(
+          state.sessions.filter(s => !fromDateStr || s.date >= fromDateStr)
+        );
+        return list.map(s => formatSingleSessionText(s, includeYear)).join('\n\n');
+      }
+
+      function parseTwoWayScheduleText(rawText, baseDateStr) {
+        const baseDt = baseDateStr ? parseDateStr(baseDateStr) : parseDateStr(DEMO_REF_DATE);
+        const baseYear = baseDt.getFullYear();
+        const baseMonth = baseDt.getMonth();
+
+        const monthMap = {
+          jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+          apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+          aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+          oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+        };
+
+        const dateLineRegex = /^(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+(\d{4}))?(?:\s*\(?[A-Za-z]+\)?)?\s*$/i;
+        const slotLineRegex = /^(\d{1,2})\.\s*(.*)$/;
+
+        function to24h(h, m, mer) {
+          let hour = h;
+          if (mer) {
+            const up = mer.toUpperCase();
+            if (up === 'PM' && hour < 12) hour += 12;
+            if (up === 'AM' && hour === 12) hour = 0;
+          }
+          return `${String(hour).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function extractTimeFromLine(line) {
+          const mixedRegex = /(\d{1,2}(?::\d{2})?|\d{3,4})\s*(AM|PM)?\s*[-–]\s*(\d{1,2}(?::\d{2})?|\d{3,4})\s*(AM|PM)?/i;
+          const m = line.match(mixedRegex);
+          if (!m) return null;
+
+          const hasColon = m[1].includes(':') || m[3].includes(':');
+          const has34Digits = m[1].length >= 3 || m[3].length >= 3;
+          const hasMeridiem = Boolean(m[2] || m[4]);
+          if (!hasColon && !has34Digits && !hasMeridiem) {
+            const prefix = line.slice(0, m.index).toLowerCase();
+            if (prefix.includes('court')) return null;
+          }
+
+          function splitTok(tok) {
+            if (tok.includes(':')) {
+              const [hh, mm] = tok.split(':');
+              return { h: parseInt(hh, 10), m: parseInt(mm, 10) };
+            }
+            if (tok.length >= 3) {
+              const v = parseInt(tok, 10);
+              return { h: Math.floor(v / 100), m: v % 100 };
+            }
+            return { h: parseInt(tok, 10), m: 0 };
+          }
+
+          const s = splitTok(m[1]);
+          const e = splitTok(m[3]);
+          let sMer = m[2] ? m[2].toUpperCase() : null;
+          let eMer = m[4] ? m[4].toUpperCase() : null;
+
+          if (!sMer && eMer) {
+            sMer = (eMer === 'PM' && s.h > e.h && s.h < 12) ? 'AM' : eMer;
+          } else if (sMer && !eMer) {
+            eMer = sMer;
+          } else if (!sMer && !eMer) {
+            if (s.h < 12 && e.h <= 11) { sMer = 'PM'; eMer = 'PM'; }
+          }
+
+          return {
+            matchedText: m[0],
+            start: to24h(s.h, s.m, sMer),
+            end: to24h(e.h, e.m, eMer)
+          };
+        }
+
+        const lines = rawText.split(/\r?\n/);
+        const results = [];
+        let cur = null;
+
+        function finalizeBlock(blk) {
+          const maxSlots = Math.max(blk.maxSlot || 0, 6);
+          const players = [];
+          for (let i = 1; i <= maxSlots; i++) {
+            players.push(blk.slotMap[i] || '');
+          }
+          const cleanVenue = (blk.venue || '').replace(/\bcourt\b/gi, 'Court').trim();
+          return {
+            date: blk.date,
+            start: blk.start || '18:00',
+            end: blk.end || '20:00',
+            venue: cleanVenue,
+            category: detectCategoryFromVenue(cleanVenue),
+            maxSlots,
+            players
+          };
+        }
+
+        lines.forEach(raw => {
+          const line = raw.trim();
+          if (!line) return;
+
+          const dm = line.match(dateLineRegex);
+          if (dm) {
+            if (cur) results.push(finalizeBlock(cur));
+            const day = parseInt(dm[1], 10);
+            const monIdx = monthMap[dm[2].toLowerCase()];
+            let year = dm[3] ? parseInt(dm[3], 10) : baseYear;
+            if (!dm[3] && baseMonth >= 10 && monIdx <= 2) {
+              year = baseYear + 1; // Roll Dec -> Jan smoothly
+            }
+            cur = {
+              date: toDateStr(new Date(year, monIdx, day)),
+              venue: '',
+              start: '',
+              end: '',
+              slotMap: {},
+              maxSlot: 0
+            };
+            return;
+          }
+
+          if (!cur) return;
+
+          const sm = line.match(slotLineRegex);
+          if (sm) {
+            const idx = parseInt(sm[1], 10);
+            cur.slotMap[idx] = (sm[2] || '').trim();
+            if (idx > cur.maxSlot) cur.maxSlot = idx;
+            return;
+          }
+
+          let rest = line;
+          const timeInfo = extractTimeFromLine(rest);
+          if (timeInfo) {
+            cur.start = timeInfo.start;
+            cur.end = timeInfo.end;
+            rest = rest.replace(timeInfo.matchedText, ' ').trim();
+          }
+
+          rest = rest.replace(/^[-–•,:\s]+|[-–•,:\s]+$/g, '').trim();
+          if (rest) {
+            cur.venue = cur.venue ? `${cur.venue} ${rest}` : rest;
+          }
+        });
+
+        if (cur) results.push(finalizeBlock(cur));
+        return results;
+      }
+
+      // 2-Way Modal DOM & Logic
+      const twoWayModal = document.getElementById('twoWayModal');
+      const exportFromDateInput = document.getElementById('exportFromDate');
+      const chkIncludeYear = document.getElementById('chkIncludeYear');
+      const twoWayTextarea = document.getElementById('twoWayTextarea');
+      const twoWayPreviewBanner = document.getElementById('twoWayPreviewBanner');
+      const btnApplyTwoWay = document.getElementById('btnApplyTwoWay');
+
+      function refreshTwoWayTextarea() {
+        twoWayTextarea.value = generateExportText(exportFromDateInput.value, chkIncludeYear.checked);
+        evaluateTwoWayPreview();
+      }
+
+      function evaluateTwoWayPreview() {
+        const raw = twoWayTextarea.value;
+        const fromVal = exportFromDateInput.value || getReferenceTodayStr();
+        const parsed = parseTwoWayScheduleText(raw, fromVal);
+        state.parsedTwoWay = parsed;
+        const syncMode = document.querySelector('input[name="syncMode"]:checked').value;
+
+        if (parsed.length === 0) {
+          if (!raw.trim() && syncMode === 'replace_from_date') {
+            twoWayPreviewBanner.className = 'mt-1.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[11.5px] font-semibold text-amber-900';
+            twoWayPreviewBanner.textContent = `Textarea is empty: Syncing in Replace mode will clear sessions from ${fromVal} onwards.`;
+            btnApplyTwoWay.disabled = false;
+          } else {
+            twoWayPreviewBanner.className = 'mt-1.5 px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-[11.5px] font-semibold text-slate-500';
+            twoWayPreviewBanner.textContent = 'No sessions detected yet (Format: "21 Dec (Monday)" + time + venue + "1. Name").';
+            btnApplyTwoWay.disabled = true;
+          }
+          return;
+        }
+
+        btnApplyTwoWay.disabled = false;
+        let matchCount = 0;
+        let newCount = 0;
+        parsed.forEach(p => {
+          if (state.sessions.some(s => s.date === p.date && s.start === p.start)) matchCount++;
+          else newCount++;
+        });
+
+        const sortedDates = parsed.map(p => p.date).sort();
+        const d1 = parseDateStr(sortedDates[0]);
+        const d2 = parseDateStr(sortedDates[sortedDates.length - 1]);
+        const span = `${d1.getDate()} ${MONTHS_SHORT[d1.getMonth()]} → ${d2.getDate()} ${MONTHS_SHORT[d2.getMonth()]}`;
+
+        twoWayPreviewBanner.className = 'mt-1.5 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200/90 text-[11.5px] font-semibold text-emerald-900';
+        twoWayPreviewBanner.innerHTML = `✓ Detected <strong>${parsed.length} ${parsed.length === 1 ? 'session' : 'sessions'}</strong> (${span}): <strong>${matchCount}</strong> matching to update, <strong>${newCount}</strong> new`;
+      }
+
+      function openTwoWayModal() {
+        const refDate = getReferenceTodayStr();
+        const refDt = parseDateStr(refDate);
+        document.getElementById('btnPresetToday').textContent = `From ${refDt.getDate()} ${MONTHS_SHORT[refDt.getMonth()]}`;
+        exportFromDateInput.value = refDate;
+        refreshTwoWayTextarea();
+        twoWayModal.classList.remove('hidden');
+      }
+
+      function closeTwoWayModal() {
+        twoWayModal.classList.add('hidden');
+      }
+
+      function applyTwoWaySync() {
+        const syncMode = document.querySelector('input[name="syncMode"]:checked').value;
+        const fromVal = exportFromDateInput.value || '';
+        const parsed = state.parsedTwoWay;
+
+        if (syncMode === 'merge') {
+          let upd = 0;
+          let add = 0;
+          parsed.forEach(p => {
+            const idx = state.sessions.findIndex(s => s.date === p.date && s.start === p.start);
+            if (idx !== -1) {
+              state.sessions[idx] = {
+                ...state.sessions[idx],
+                end: p.end,
+                venue: p.venue,
+                category: p.category,
+                maxSlots: p.maxSlots,
+                players: p.players
+              };
+              upd++;
+            } else {
+              state.sessions.push({
+                id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                ...p
+              });
+              add++;
+            }
+          });
+          saveToStorage();
+          if (parsed[0]) {
+            state.selectedDate = parsed[0].date;
+            state.anchorDate = parsed[0].date;
+          }
+          closeTwoWayModal();
+          renderApp();
+          showToast(`Synced: ${upd} updated, ${add} added!`);
+        } else {
+          const kept = fromVal ? state.sessions.filter(s => s.date < fromVal) : [];
+          const fresh = parsed.map(p => ({
+            id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            ...p
+          }));
+          state.sessions = kept.concat(fresh);
+          saveToStorage();
+          if (fresh[0]) {
+            state.selectedDate = fresh[0].date;
+            state.anchorDate = fresh[0].date;
+          }
+          closeTwoWayModal();
+          renderApp();
+          showToast(`Replaced schedule with ${fresh.length} sessions!`);
+        }
+      }
+
+      // =========================================================================
+      // 8. ADD / EDIT SESSION MODAL
+      // =========================================================================
+      const sessionModal = document.getElementById('sessionModal');
+      const formDate = document.getElementById('formDate');
+      const formStart = document.getElementById('formStart');
+      const formEnd = document.getElementById('formEnd');
+      const formVenue = document.getElementById('formVenue');
+      const formCategory = document.getElementById('formCategory');
+      const formCapacity = document.getElementById('formCapacity');
+      const formSlotsGrid = document.getElementById('formSlotsGrid');
+      const modalDeleteConfirm = document.getElementById('modalDeleteConfirm');
+
+      function openSessionModal(sessionId, defaultDate) {
+        state.editingSessionId = sessionId;
+        modalDeleteConfirm.classList.add('hidden');
+
+        let s;
+        if (sessionId) {
+          s = state.sessions.find(x => x.id === sessionId);
+          document.getElementById('sessionModalTitle').textContent = 'Edit Badminton Session';
+          document.getElementById('btnModalDelete').classList.remove('hidden');
+          document.getElementById('btnModalCopy').classList.remove('hidden');
+          formCategory.value = s.category || 'auto';
+        } else {
+          s = {
+            date: defaultDate || state.selectedDate || getReferenceTodayStr(),
+            start: '18:30',
+            end: '20:30',
+            venue: 'Court 1',
+            category: 'auto',
+            maxSlots: 6,
+            players: ['', '', '', '', '', '']
+          };
+          document.getElementById('sessionModalTitle').textContent = 'Add Badminton Session';
+          document.getElementById('btnModalDelete').classList.add('hidden');
+          document.getElementById('btnModalCopy').classList.add('hidden');
+          formCategory.value = 'auto';
+        }
+
+        formDate.value = s.date;
+        formStart.value = s.start || '18:30';
+        formEnd.value = s.end || '20:30';
+        formVenue.value = s.venue || '';
+        formCapacity.value = s.maxSlots || 6;
+
+        renderFormSlotInputs(s.players || [], s.maxSlots || 6);
+        sessionModal.classList.remove('hidden');
+      }
+
+      function closeSessionModal() {
+        sessionModal.classList.add('hidden');
+        state.editingSessionId = null;
+      }
+
+      function readFormSlotValues() {
+        return Array.from(formSlotsGrid.querySelectorAll('input[data-fslot]')).map(i => i.value.trim());
+      }
+
+      function updateFormSlotBadge() {
+        const vals = readFormSlotValues();
+        const filled = vals.filter(Boolean).length;
+        document.getElementById('formSlotBadge').textContent = `${filled}/${vals.length} signed up`;
+      }
+
+      function renderFormSlotInputs(players, capRaw) {
+        const cap = Math.max(1, Math.min(32, parseInt(capRaw, 10) || 6));
+        let html = '';
+        for (let i = 0; i < cap; i++) {
+          const val = players[i] || '';
+          html += `
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-bold text-slate-400 w-5 text-right shrink-0">${i + 1}.</span>
+              <div class="relative flex-1">
+                <input type="text" data-fslot="${i}" value="${escapeHtml(val)}" placeholder="Open slot..." class="w-full pl-2.5 pr-6 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" />
+                <button type="button" data-fclear="${i}" class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-rose-500 text-xs font-bold">×</button>
+              </div>
+            </div>
+          `;
+        }
+        formSlotsGrid.innerHTML = html;
+        formSlotsGrid.querySelectorAll('input[data-fslot]').forEach(inp => inp.addEventListener('input', updateFormSlotBadge));
+        formSlotsGrid.querySelectorAll('[data-fclear]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = formSlotsGrid.querySelector(`input[data-fslot="${btn.dataset.fclear}"]`);
+            if (inp) { inp.value = ''; inp.focus(); updateFormSlotBadge(); }
+          });
+        });
+        updateFormSlotBadge();
+      }
+
+      function saveSessionFromModal() {
+        const date = formDate.value;
+        const start = formStart.value;
+        const end = formEnd.value;
+        if (!date || !start || !end) {
+          showToast('Please fill in Date, Start Time, and End Time.', 'error');
+          return;
+        }
+        const maxSlots = Math.max(1, Math.min(32, parseInt(formCapacity.value, 10) || 6));
+        const players = readFormSlotValues().slice(0, maxSlots);
+        while (players.length < maxSlots) players.push('');
+
+        const venue = formVenue.value.trim();
+        const chosenCat = formCategory.value;
+        const category = chosenCat === 'auto' ? detectCategoryFromVenue(venue) : chosenCat;
+
+        const record = {
+          id: state.editingSessionId || `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          date,
+          start,
+          end,
+          venue,
+          category,
+          maxSlots,
+          players
+        };
+
+        if (state.editingSessionId) {
+          const idx = state.sessions.findIndex(x => x.id === state.editingSessionId);
+          if (idx !== -1) state.sessions[idx] = record;
+          showToast('Session updated!');
+        } else {
+          state.sessions.push(record);
+          showToast('New session added!');
+        }
+
+        state.selectedDate = date;
+        state.anchorDate = date;
+        saveToStorage();
+        closeSessionModal();
+        renderApp();
+      }
+
+      // =========================================================================
+      // 9. DOWNLOAD HELPERS (PNG APP ICONS & STANDALONE SELF-CONTAINED HTML)
+      // =========================================================================
+      function triggerDataUrlDownload(dataUrl, filename) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function downloadStandaloneHtmlApp() {
+        // Clone current document source and bake current schedule + chosen icon theme + static PNG icons directly into HTML
+        const rawDoc = document.documentElement.outerHTML;
+        const bakedBlock =
+          `/*__BAKED_SEED_START__*/\n` +
+          `      const SEED_SESSIONS = ${JSON.stringify(state.sessions, null, 2)};\n` +
+          `      const DEFAULT_ICON_THEME = ${JSON.stringify(state.iconTheme)};\n` +
+          `      /*__BAKED_SEED_END__*/`;
+
+        const updatedHtml = '<!DOCTYPE html>\n' + rawDoc.replace(
+          /\/\*__BAKED_SEED_START__\*\/[\s\S]*?\/\*__BAKED_SEED_END__\*\//,
+          bakedBlock
+        );
+
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDataUrlDownload(url, 'index.html');
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Downloaded standalone index.html!');
+      }
+
+      // =========================================================================
+      // 10. CLIPBOARD & TOAST UTILITIES
+      // =========================================================================
+      function copyTextToClipboard(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+
+        if (ok) {
+          showToast(msg || 'Copied to clipboard!');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(msg || 'Copied to clipboard!'))
+            .catch(() => showToast('Auto-copy blocked; please select and copy manually.', 'error'));
+        }
+      }
+
+      function showToast(msg, type = 'success') {
+        const root = document.getElementById('toastRoot');
+        const div = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+        div.className = `animate-toast ${bg} text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-2 whitespace-nowrap pointer-events-auto`;
+        div.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${escapeHtml(msg)}</span>`;
+        root.innerHTML = '';
+        root.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => { if (div.parentNode) div.parentNode.removeChild(div); }, 220);
+        }, 2400);
+      }
+
+      // =========================================================================
+      // 11. EVENT LISTENERS & INITIALIZATION
+      // =========================================================================
+      // PWA beforeinstallprompt listener
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('nativeInstallBanner').classList.remove('hidden');
+      });
+
+      document.getElementById('btnTriggerNativeInstall').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('nativeInstallBanner').classList.add('hidden');
+      });
+
+      // Install & App Icon Modal
+      const installModal = document.getElementById('installModal');
+      function openInstallModal() { installModal.classList.remove('hidden'); }
+      function closeInstallModal() { installModal.classList.add('hidden'); }
+
+      document.getElementById('btnHeaderAppIcon').addEventListener('click', openInstallModal);
+      document.getElementById('btnOpenInstallModal').addEventListener('click', openInstallModal);
+      document.getElementById('btnMenuInstallApp').addEventListener('click', openInstallModal);
+      document.getElementById('btnCloseInstallModal').addEventListener('click', closeInstallModal);
+      document.getElementById('btnDoneInstallModal').addEventListener('click', closeInstallModal);
+
+      document.querySelectorAll('.icon-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyAppIconTheme(btn.dataset.iconTheme);
+          showToast(`App icon switched to ${ICON_THEMES[btn.dataset.iconTheme].name}!`);
+        });
+      });
+
+      document.getElementById('btnDownloadIcon512').addEventListener('click', () => {
+        triggerDataUrlDownload(generatedIcons.png512, `badminton-icon-512-${state.iconTheme}.png`);
+        showToast('Downloaded 512×512 PNG icon!');
+      });
+
+      document.getElementById('btnDownloadIcon180').addEventListener('click', () => {
+        triggerDataUrlDownload(generatedIcons.png180, `badminton-ios-icon-180-${state.iconTheme}.png`);
+        showToast('Downloaded 180×180 iOS PNG icon!');
+      });
+
+      document.getElementById('btnDownloadStandaloneHtml').addEventListener('click', downloadStandaloneHtmlApp);
+
+      // Period Navigation
+      document.getElementById('btnPrevPeriod').addEventListener('click', () => {
+        const dt = parseDateStr(state.anchorDate);
+        if (state.rangeMode === 'month' || state.rangeMode === 'list') {
+          state.anchorDate = toDateStr(new Date(dt.getFullYear(), dt.getMonth() - 1, 1));
+        } else if (state.rangeMode === '2weeks') {
+          state.anchorDate = toDateStr(addDays(dt, -14));
+        } else {
+          state.anchorDate = toDateStr(addDays(dt, -7));
+        }
+        renderApp();
+      });
+
+      document.getElementById('btnNextPeriod').addEventListener('click', () => {
+        const dt = parseDateStr(state.anchorDate);
+        if (state.rangeMode === 'month' || state.rangeMode === 'list') {
+          state.anchorDate = toDateStr(new Date(dt.getFullYear(), dt.getMonth() + 1, 1));
+        } else if (state.rangeMode === '2weeks') {
+          state.anchorDate = toDateStr(addDays(dt, 14));
+        } else {
+          state.anchorDate = toDateStr(addDays(dt, 7));
+        }
+        renderApp();
+      });
+
+      document.getElementById('btnToday').addEventListener('click', () => {
+        const ref = getReferenceTodayStr();
+        state.anchorDate = ref;
+        state.selectedDate = ref;
+        renderApp();
+      });
+
+      // View Switcher & Layout Toggle
+      document.querySelectorAll('.range-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rangeMode = btn.dataset.range;
+          renderApp();
+        });
+      });
+
+      document.getElementById('btnToggleLayout').addEventListener('click', () => {
+        state.layoutMode = state.layoutMode === 'split' ? 'full' : 'split';
+        renderApp();
+      });
+
+      document.getElementById('btnToggleFilterDrawer').addEventListener('click', () => {
+        state.filterDrawerOpen = !state.filterDrawerOpen;
+        renderApp();
+        if (state.filterDrawerOpen) document.getElementById('inputSearch').focus();
+      });
+
+      // Search & Filters
+      const inputSearch = document.getElementById('inputSearch');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      inputSearch.addEventListener('input', () => {
+        state.searchQuery = inputSearch.value;
+        btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        renderApp();
+      });
+      btnClearSearch.addEventListener('click', () => {
+        inputSearch.value = '';
+        state.searchQuery = '';
+        btnClearSearch.classList.add('hidden');
+        renderApp();
+      });
+
+      document.getElementById('selectVenueFilter').addEventListener('change', (e) => {
+        state.venueFilter = e.target.value;
+        renderApp();
+      });
+
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.status;
+          renderApp();
+        });
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.searchQuery = '';
+        state.venueFilter = 'all';
+        state.statusFilter = 'all';
+        inputSearch.value = '';
+        btnClearSearch.classList.add('hidden');
+        renderApp();
+      });
+
+      // Quick Actions & More Menu
+      document.getElementById('btnOpenTwoWayText').addEventListener('click', openTwoWayModal);
+      document.getElementById('btnQuickAddSession').addEventListener('click', () => openSessionModal(null, state.selectedDate));
+
+      const moreMenuDropdown = document.getElementById('moreMenuDropdown');
+      document.getElementById('btnMoreMenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => moreMenuDropdown.classList.add('hidden'));
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.sessions, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        triggerDataUrlDownload(url, `badminton-schedule-${getReferenceTodayStr()}.json`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('JSON backup exported!');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(reader.result);
+            if (!Array.isArray(arr)) throw new Error('Invalid format');
+            state.sessions = arr;
+            saveToStorage();
+            renderApp();
+            showToast(`Imported ${arr.length} sessions!`);
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset Demo Data Modal
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('btnOpenResetModal').addEventListener('click', () => resetModal.classList.remove('hidden'));
+      document.getElementById('btnCancelReset').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        state.sessions = JSON.parse(JSON.stringify(SEED_SESSIONS));
+        state.anchorDate = DEMO_REF_DATE;
+        state.selectedDate = DEMO_REF_DATE;
+        state.searchQuery = '';
+        state.venueFilter = 'all';
+        state.statusFilter = 'all';
+        saveToStorage();
+        resetModal.classList.add('hidden');
+        renderApp();
+        showToast('Restored all 8 December 2026 demo sessions!');
+      });
+
+      // 2-Way Text Sync Modal Listeners
+      document.getElementById('btnCloseTwoWay').addEventListener('click', closeTwoWayModal);
+      document.getElementById('btnCancelTwoWay').addEventListener('click', closeTwoWayModal);
+      exportFromDateInput.addEventListener('change', refreshTwoWayTextarea);
+      chkIncludeYear.addEventListener('change', refreshTwoWayTextarea);
+
+      document.getElementById('btnPresetToday').addEventListener('click', () => {
+        exportFromDateInput.value = getReferenceTodayStr();
+        refreshTwoWayTextarea();
+      });
+      document.getElementById('btnPresetTomorrow').addEventListener('click', () => {
+        exportFromDateInput.value = toDateStr(addDays(parseDateStr(getReferenceTodayStr()), 1));
+        refreshTwoWayTextarea();
+      });
+      document.getElementById('btnPresetAll').addEventListener('click', () => {
+        exportFromDateInput.value = '';
+        refreshTwoWayTextarea();
+      });
+
+      document.getElementById('btnReloadFromCalendar').addEventListener('click', refreshTwoWayTextarea);
+      twoWayTextarea.addEventListener('input', evaluateTwoWayPreview);
+      document.querySelectorAll('input[name="syncMode"]').forEach(r => r.addEventListener('change', evaluateTwoWayPreview));
+
+      document.getElementById('btnCopyExportText').addEventListener('click', () => {
+        if (!twoWayTextarea.value.trim()) {
+          showToast('Text box is empty.', 'error');
+          return;
+        }
+        copyTextToClipboard(twoWayTextarea.value, 'Schedule text copied!');
+      });
+
+      document.getElementById('btnShareExportText').addEventListener('click', () => {
+        const txt = twoWayTextarea.value;
+        if (!txt.trim()) {
+          showToast('Text box is empty.', 'error');
+          return;
+        }
+        if (navigator.share) {
+          navigator.share({ title: 'Badminton Schedule', text: txt }).catch(() => {});
+        } else {
+          copyTextToClipboard(txt, 'Schedule copied (native Share menu unavailable).');
+        }
+      });
+
+      document.getElementById('btnPasteClipboard').addEventListener('click', async () => {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            const clip = await navigator.clipboard.readText();
+            if (clip) {
+              twoWayTextarea.value = clip;
+              evaluateTwoWayPreview();
+              showToast('Pasted from clipboard!');
+              return;
+            }
+          } catch (err) {}
+        }
+        twoWayTextarea.focus();
+        showToast('Long-press inside the text box and tap Paste.', 'error');
+      });
+
+      btnApplyTwoWay.addEventListener('click', applyTwoWaySync);
+
+      // Session Editor Modal Listeners
+      document.getElementById('btnCloseSessionModal').addEventListener('click', closeSessionModal);
+      document.getElementById('btnModalCancel').addEventListener('click', closeSessionModal);
+      document.getElementById('btnModalSave').addEventListener('click', saveSessionFromModal);
+
+      document.getElementById('btnCapDec').addEventListener('click', () => {
+        const next = Math.max(1, (parseInt(formCapacity.value, 10) || 6) - 1);
+        formCapacity.value = next;
+        renderFormSlotInputs(readFormSlotValues(), next);
+      });
+      document.getElementById('btnCapInc').addEventListener('click', () => {
+        const next = Math.min(32, (parseInt(formCapacity.value, 10) || 6) + 1);
+        formCapacity.value = next;
+        renderFormSlotInputs(readFormSlotValues(), next);
+      });
+      formCapacity.addEventListener('change', () => {
+        const next = Math.max(1, Math.min(32, parseInt(formCapacity.value, 10) || 6));
+        formCapacity.value = next;
+        renderFormSlotInputs(readFormSlotValues(), next);
+      });
+
+      document.getElementById('btnModalCopy').addEventListener('click', () => {
+        const temp = {
+          date: formDate.value,
+          start: formStart.value,
+          end: formEnd.value,
+          venue: formVenue.value.trim(),
+          category: formCategory.value === 'auto' ? detectCategoryFromVenue(formVenue.value) : formCategory.value,
+          maxSlots: parseInt(formCapacity.value, 10) || 6,
+          players: readFormSlotValues()
+        };
+        copyTextToClipboard(formatSingleSessionText(temp, false), 'Session copied!');
+      });
+
+      document.getElementById('btnModalDelete').addEventListener('click', () => modalDeleteConfirm.classList.remove('hidden'));
+      document.getElementById('btnCancelModalDelete').addEventListener('click', () => modalDeleteConfirm.classList.add('hidden'));
+      document.getElementById('btnConfirmModalDelete').addEventListener('click', () => {
+        if (state.editingSessionId) {
+          state.sessions = state.sessions.filter(x => x.id !== state.editingSessionId);
+          saveToStorage();
+          closeSessionModal();
+          renderApp();
+          showToast('Session deleted.');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeInstallModal();
+          closeTwoWayModal();
+          closeSessionModal();
+          resetModal.classList.add('hidden');
+        }
+      });
+
+      // Boot App Icon Engine + Render Schedule
+      applyAppIconTheme(state.iconTheme);
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
