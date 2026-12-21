@@ -454,6 +454,49 @@
       font-weight: 600;
     }
 
+    /* Highlighted Install App Button */
+    .install-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff !important;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+    .install-app-btn:hover {
+      background: #1e293b;
+    }
+    .install-app-btn:active {
+      transform: scale(0.97);
+    }
+    .install-app-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: #34d399;
+      flex-shrink: 0;
+    }
+    @media (max-width: 919px) {
+      .install-app-btn {
+        min-height: 30px;
+        padding: 0 9px;
+        font-size: 12.5px;
+      }
+      .install-app-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
     /* Legend Inline (integrated into Row 2 on desktop) */
     .legend-inline {
       display: flex;
@@ -1448,11 +1491,17 @@
               <span class="legend-status"><i class="dot-inline" style="background:var(--open-dot);"></i> Open</span>
               <span class="legend-status"><i class="dot-inline" style="background:var(--full-dot);"></i> Full</span>
             </div>
-            <button class="legend-chip install-mobile-btn" id="openInstallLinkBtnMobile" type="button" style="color:var(--brand-dark);">Install</button>
+            <button class="install-app-btn install-mobile-btn" id="openInstallLinkBtnMobile" type="button" title="Install App & Host Access">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
+              <span>Install App</span>
+            </button>
           </div>
         </div>
 
-        <button class="legend-chip install-desktop-btn" id="openInstallLinkBtn" type="button" style="color:var(--brand-dark); border-color:var(--line); background:#f8fafc;">Install / Host</button>
+        <button class="install-app-btn install-desktop-btn" id="openInstallLinkBtn" type="button" title="Install App & Host Access">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
+          <span>Install App</span>
+        </button>
       </div>
 
       <!-- Collapsible Search & Filter Drawer -->
@@ -1642,12 +1691,12 @@
         </div>
 
         <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <div style="font-size:13.5px; color:var(--muted);" id="syncHostSummary">Host / Editor Access is managed inside <strong>Install / Host</strong>.</div>
+          <div style="font-size:13.5px; color:var(--muted);" id="syncHostSummary">Host / Editor Access is managed inside <strong>Install App</strong>.</div>
           <button class="btn btn-sm" id="openHostFromSyncBtn" type="button">Open Host Access</button>
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v8</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v9</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1717,7 +1766,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v8';
+      const APP_VERSION = '2026.12.21-v9';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
