@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v12",
-  "updatedAt": "2026-12-22T01:28:00+08:00",
-  "notes": "Added inline permission dropdown (View Only / Can Join) per member link without changing the link URL (with update_token_role in Code.gs), and replaced the always-visible Extend dropdown with a clean expandable duration picker drawer."
+  "version": "2026.12.22-v13",
+  "updatedAt": "2026-12-22T01:32:00+08:00",
+  "notes": "Added Co-Host (Admin) per-link role with expiry and Kick/Extend support; restricted Share & Access token management exclusively to the Owner (ADMIN_KEY)."
 }

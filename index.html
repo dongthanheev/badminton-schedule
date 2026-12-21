@@ -1173,6 +1173,11 @@
       border-color: #93c5fd;
       color: #1e40af;
     }
+    .token-role-select.role-admin {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
     .extend-panel {
       display: none;
       flex-wrap: wrap;
@@ -1328,7 +1333,7 @@
             <button class="btn btn-sm" id="toggleGridModeBtn" type="button">Split</button>
             <button class="btn btn-sm" id="toggleFilterBtn" type="button">Filter</button>
             <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtn" type="button">&#8644; Text Sync</button>
-            <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtn" type="button">Share &amp; Access</button>
+            <button class="btn btn-share btn-sm owner-only" id="openShareAccessBtn" type="button">Share &amp; Access</button>
             <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtn" type="button">+ Add</button>
           </div>
         </div>
@@ -1423,8 +1428,8 @@
 
     <!-- Mobile Bottom Admin Bar (Moved down so more calendar fits above the fold) -->
     <div class="mobile-bottom-admin-bar admin-only">
-      <button class="btn btn-soft btn-sm" id="openTextSyncBtnMobile" type="button">&#8644; Text Sync</button>
-      <button class="btn btn-share btn-sm" id="openShareAccessBtnMobile" type="button">Share &amp; Access</button>
+      <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtnMobile" type="button">&#8644; Text Sync</button>
+      <button class="btn btn-share btn-sm owner-only" id="openShareAccessBtnMobile" type="button">Share &amp; Access</button>
     </div>
   </div>
 
@@ -1574,7 +1579,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v12</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v13</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1665,6 +1670,7 @@
               <select class="select-input" id="newTokenRole" style="width:100%; min-height:44px;">
                 <option value="view">View Only</option>
                 <option value="join">Can Join Slots</option>
+                <option value="admin">Co-Host (Admin)</option>
               </select>
             </div>
           </div>
@@ -1700,7 +1706,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v12';
+      const APP_VERSION = '2026.12.22-v13';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -1745,6 +1751,7 @@
       let state = {
         accessToken: '',
         role: null, // 'admin' | 'join' | 'view'
+        isOwner: false,
         memberLabel: '',
         expiresAt: null,
         hostWhatsapp: DEFAULT_HOST_WHATSAPP,
@@ -1883,15 +1890,24 @@
       function applyRoleUi() {
         updateHeaderWhatsappLinks();
         const isAdmin = state.role === 'admin';
+        const isOwner = Boolean(state.isOwner);
         const isJoin = state.role === 'join';
         document.querySelectorAll('.admin-only').forEach(el => {
           el.style.display = isAdmin ? '' : 'none';
         });
+        document.querySelectorAll('.owner-only').forEach(el => {
+          el.style.display = isOwner ? '' : 'none';
+        });
 
         const badge = document.getElementById('roleBadge');
-        if (isAdmin) {
+        if (isOwner) {
           badge.className = 'role-pill admin';
           badge.textContent = 'Host (Admin)';
+        } else if (isAdmin) {
+          badge.className = 'role-pill admin';
+          badge.textContent = state.expiresAt
+            ? `Co-Host · Exp ${formatShortDate(state.expiresAt)}`
+            : 'Co-Host (Admin)';
         } else if (isJoin) {
           badge.className = 'role-pill join';
           badge.textContent = state.expiresAt
@@ -2204,6 +2220,7 @@
           }
 
           state.role = data.role || 'view';
+          state.isOwner = Boolean(data.isOwner);
           state.memberLabel = data.label || 'Guest';
           state.expiresAt = data.expiresAt || null;
           if (data.hostWhatsapp) state.hostWhatsapp = String(data.hostWhatsapp).replace(/[^\d]/g, '') || DEFAULT_HOST_WHATSAPP;
@@ -2343,9 +2360,10 @@
               <div class="token-top">
                 <span class="token-label">${escapeHtml(t.label || 'Guest')}</span>
                 <div class="token-badges">
-                  <select class="token-role-select ${t.role === 'join' ? 'role-join' : ''}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
-                    <option value="view" ${t.role !== 'join' ? 'selected' : ''}>View Only</option>
+                  <select class="token-role-select ${t.role === 'admin' ? 'role-admin' : (t.role === 'join' ? 'role-join' : '')}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
+                    <option value="view" ${t.role !== 'join' && t.role !== 'admin' ? 'selected' : ''}>View Only</option>
                     <option value="join" ${t.role === 'join' ? 'selected' : ''}>Can Join</option>
+                    <option value="admin" ${t.role === 'admin' ? 'selected' : ''}>Co-Host (Admin)</option>
                   </select>
                   ${stBadge}
                 </div>
@@ -3118,9 +3136,9 @@
           showLockScreen('missing', state.hostWhatsapp);
         });
 
-        // Share & Access Manager (Admin)
+        // Share & Access Manager (Owner only)
         const openShare = () => {
-          if (state.role !== 'admin') return;
+          if (!state.isOwner) return;
           openModal('shareAccessModal');
           loadTokensList();
         };
@@ -3158,14 +3176,15 @@
           const roleSel = e.target.closest('[data-role-select]');
           if (!roleSel) return;
           const tok = roleSel.dataset.roleSelect;
-          const nextRole = roleSel.value === 'join' ? 'join' : 'view';
+          const nextRole = roleSel.value === 'admin' ? 'admin' : (roleSel.value === 'join' ? 'join' : 'view');
+          const roleLabel = nextRole === 'admin' ? 'Co-Host (Admin)' : (nextRole === 'join' ? 'Can Join' : 'View Only');
           roleSel.disabled = true;
           try {
             const data = await apiPost({ action: 'update_token_role', token: tok, role: nextRole });
             if (data && data.ok) {
               state.tokens = data.tokens || [];
               renderTokensList();
-              showToast(`Permission updated to ${nextRole === 'join' ? 'Can Join' : 'View Only'} (same link)!`);
+              showToast(`Permission updated to ${roleLabel} (same link)!`);
             } else {
               showToast((data && data.error) || 'Failed to update permission. Redeploy Code.gs to enable.');
               renderTokensList();

@@ -217,6 +217,7 @@ function validateAccess_(k) {
     return {
       ok: true,
       role: 'admin',
+      isOwner: true,
       label: 'Host (Admin)',
       expiresAt: null,
       hostWhatsapp
@@ -234,9 +235,11 @@ function validateAccess_(k) {
   if (rec.expiresAt && Date.now() > new Date(rec.expiresAt).getTime()) {
     return { ok: false, reason: 'expired', hostWhatsapp };
   }
+  const normalizedRole = rec.role === 'admin' ? 'admin' : (rec.role === 'join' ? 'join' : 'view');
   return {
     ok: true,
-    role: rec.role === 'join' ? 'join' : 'view',
+    role: normalizedRole,
+    isOwner: false,
     label: rec.label || 'Guest',
     expiresAt: rec.expiresAt || null,
     hostWhatsapp,
@@ -294,6 +297,7 @@ function doGet(e) {
     return jsonOut_({
       ok: true,
       role: auth.role,
+      isOwner: Boolean(auth.isOwner),
       label: auth.label,
       expiresAt: auth.expiresAt,
       hostWhatsapp: auth.hostWhatsapp,
@@ -357,9 +361,9 @@ function doPost(e) {
       return jsonOut_(nextPayload);
     }
 
-    // All actions below require ADMIN
-    if (auth.role !== 'admin') {
-      return jsonOut_({ ok: false, error: 'Admin access required' });
+    // All actions below require OWNER (ADMIN_KEY)
+    if (!auth.isOwner) {
+      return jsonOut_({ ok: false, error: 'Owner (Admin) key required' });
     }
 
     const { file: tokFile, data: tokData } = readTokens_();
@@ -374,7 +378,7 @@ function doPost(e) {
 
     if (action === 'create_token') {
       const label = String(body.label || 'Guest').trim().slice(0, 60) || 'Guest';
-      const role = body.role === 'join' ? 'join' : 'view';
+      const role = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
       const durationCode = ['1d', '7d', '1m', '3m', '6m', 'never'].includes(body.durationCode)
         ? body.durationCode
         : '7d';
@@ -428,7 +432,7 @@ function doPost(e) {
 
     if (action === 'update_token_role') {
       const target = String(body.token || '').trim();
-      const role = body.role === 'join' ? 'join' : 'view';
+      const role = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
       const rec = tokData.tokens.find(t => t && t.token === target);
       if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
       rec.role = role;
