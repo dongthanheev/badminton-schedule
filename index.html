@@ -450,6 +450,28 @@
     .btn-sm { min-height: 36px; padding: 0 10px; font-size: 13.5px; }
     .btn-xs { min-height: 30px; padding: 0 8px; font-size: 12.5px; border-radius: 8px; }
 
+    /* WhatsApp Header Pill */
+    .wa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .wa-pill:hover { background: #dcfce7; border-color: #22c55e; }
+    .wa-pill svg { width: 16px; height: 16px; fill: #16a34a; flex-shrink: 0; }
+
     /* Highlighted Install App Button */
     .install-app-btn {
       display: inline-flex;
@@ -529,15 +551,15 @@
     .search-bar-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px solid var(--line-soft);
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
     .search-box-wrap {
       position: relative;
-      flex: 1 1 220px;
+      flex: 1 1 auto;
       min-width: 0;
     }
     .search-box-wrap svg {
@@ -558,6 +580,14 @@
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       font-size: 14.5px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
     }
     .search-input:focus {
       outline: none;
@@ -642,19 +672,33 @@
       .header-nav-group { width: 100%; justify-content: space-between; }
       .nav-cluster { flex: 1 1 auto; justify-content: space-between; }
       .header-right .quick-actions { display: none; }
-      .mobile-actions-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-      .mobile-actions-row .btn { flex: 1 1 0; min-width: 72px; min-height: 40px; padding: 0 8px; font-size: 13px; }
-      .controls-row { gap: 8px; }
-      .toolbar-left { width: 100%; gap: 8px; }
+      .mobile-actions-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+      .mobile-actions-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+      .mobile-actions-row .btn { flex: 1 1 0; min-width: 0; min-height: 39px; padding: 0 8px; font-size: 13.5px; }
+      .controls-row { gap: 7px; }
+      .toolbar-left { width: 100%; gap: 7px; }
       .segmented { width: 100%; }
-      .legend-inline { width: 100%; flex-wrap: wrap; white-space: normal; justify-content: space-between; gap: 4px 6px; }
-      .legend-items { flex-wrap: wrap; gap: 2px 5px; }
+      .legend-inline {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: center;
+        overflow-x: auto;
+        gap: 3px;
+        font-size: 12px;
+      }
+      .legend-items { flex-wrap: nowrap; gap: 2px; }
+      .legend-chip { min-height: 28px; padding: 2px 5px; font-size: 12px; gap: 4px; }
+      .legend-status { font-size: 12px; gap: 3px; }
+      .legend-sep { margin: 0 1px; }
       .install-desktop-btn { display: none; }
+      .wa-desktop-pill { display: none; }
+      .install-mobile-btn { min-height: 38px; padding: 0 10px; font-size: 12.5px; }
     }
     @media (min-width: 920px) {
       .brand-row-mobile-flex { display: flex; align-items: center; gap: 10px; }
-      .mobile-actions-row { display: none; }
+      .mobile-actions-wrap { display: none; }
       .install-mobile-btn { display: none; }
+      .wa-mobile-pill { display: none; }
     }
 
     /* Calendar Grid */
@@ -1134,6 +1178,16 @@
               </div>
             </div>
           </div>
+
+          <a class="wa-pill wa-mobile-pill" id="waHeaderMobileBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="WhatsApp Host">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span id="waHeaderMobileNum">89175684</span>
+          </a>
+
+          <a class="wa-pill wa-desktop-pill" id="waHeaderDesktopBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="WhatsApp Host">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span id="waHeaderDesktopNum">WhatsApp 89175684</span>
+          </a>
         </div>
 
         <div class="header-right">
@@ -1156,13 +1210,17 @@
         </div>
       </div>
 
-      <!-- Mobile Primary Actions -->
-      <div class="mobile-actions-row">
-        <button class="btn btn-sm" id="toggleGridModeBtnMobile" type="button">Split</button>
-        <button class="btn btn-sm" id="toggleFilterBtnMobile" type="button">Filter</button>
-        <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtnMobile" type="button">&#8644; Text</button>
-        <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtnMobile" type="button">Share</button>
-        <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtnMobile" type="button">+ Add</button>
+      <!-- Mobile Primary Actions (Clean Balanced 2 Rows) -->
+      <div class="mobile-actions-wrap">
+        <div class="mobile-actions-row">
+          <button class="btn btn-sm" id="toggleGridModeBtnMobile" type="button">Split</button>
+          <button class="btn btn-sm" id="toggleFilterBtnMobile" type="button">Filter</button>
+          <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtnMobile" type="button">+ Add</button>
+        </div>
+        <div class="mobile-actions-row admin-only">
+          <button class="btn btn-soft btn-sm" id="openTextSyncBtnMobile" type="button">&#8644; Text Sync</button>
+          <button class="btn btn-share btn-sm" id="openShareAccessBtnMobile" type="button">Share &amp; Access</button>
+        </div>
       </div>
 
       <!-- Row 2 -->
@@ -1184,10 +1242,6 @@
               <span class="legend-status"><i class="dot-inline" style="background:var(--open-dot);"></i> Open</span>
               <span class="legend-status"><i class="dot-inline" style="background:var(--full-dot);"></i> Full</span>
             </div>
-            <button class="install-app-btn install-mobile-btn" id="openInstallLinkBtnMobile" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
-              <span>Install App</span>
-            </button>
           </div>
         </div>
 
@@ -1197,13 +1251,17 @@
         </button>
       </div>
 
-      <!-- Always-Visible Player Search & Highlight Bar -->
+      <!-- Always-Visible Player Search & Highlight Bar (+ compact mobile Install App) -->
       <div class="search-bar-row">
         <div class="search-box-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input class="search-input" id="searchInput" type="search" placeholder="Search player name to highlight dates (e.g. Julian)..." autocomplete="off" />
+          <input class="search-input" id="searchInput" type="search" placeholder="Search player (e.g. Julian)..." autocomplete="off" />
           <button class="search-clear-btn" id="searchClearInlineBtn" type="button" aria-label="Clear search">&times;</button>
         </div>
+        <button class="install-app-btn install-mobile-btn" id="openInstallLinkBtnMobile" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
+          <span>Install</span>
+        </button>
       </div>
       <div class="search-summary-bar" id="searchSummaryBar"></div>
 
@@ -1362,7 +1420,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v5</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v6</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1488,7 +1546,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v5';
+      const APP_VERSION = '2026.12.22-v6';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -1654,7 +1712,22 @@
         return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
       }
 
+      function updateHeaderWhatsappLinks() {
+        const waDigits = state.hostWhatsapp || DEFAULT_HOST_WHATSAPP;
+        const shortNum = waDigits.startsWith('65') && waDigits.length === 10 ? waDigits.slice(2) : waDigits;
+        const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent('Hi, I want to join the badminton game!')}`;
+        const mBtn = document.getElementById('waHeaderMobileBtn');
+        const dBtn = document.getElementById('waHeaderDesktopBtn');
+        const mNum = document.getElementById('waHeaderMobileNum');
+        const dNum = document.getElementById('waHeaderDesktopNum');
+        if (mBtn) mBtn.href = waHref;
+        if (dBtn) dBtn.href = waHref;
+        if (mNum) mNum.textContent = shortNum;
+        if (dNum) dNum.textContent = `WhatsApp ${shortNum}`;
+      }
+
       function applyRoleUi() {
+        updateHeaderWhatsappLinks();
         const isAdmin = state.role === 'admin';
         const isJoin = state.role === 'join';
         document.querySelectorAll('.admin-only').forEach(el => {
