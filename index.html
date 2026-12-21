@@ -1074,6 +1074,31 @@
       font-size: 14px;
     }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-2-always { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-date-slots { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 10px; }
+    .court-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .court-pill {
+      min-height: 40px;
+      padding: 0 6px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .court-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
 
     /* Admin Share & Access Modal */
     .create-token-box {
@@ -1416,33 +1441,47 @@
         <button class="modal-close-btn" data-close-modal="sessionModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div class="form-row-2">
+        <div class="form-row-date-slots">
           <div class="field-group">
             <label class="field-label" for="sessDate">Date</label>
-            <input class="text-input" id="sessDate" type="date" />
+            <input class="text-input" id="sessDate" type="date" style="min-height:42px; padding:6px 10px;" />
           </div>
           <div class="field-group">
             <label class="field-label" for="sessMaxSlots">Total Slots</label>
-            <input class="text-input" id="sessMaxSlots" type="number" min="1" max="32" value="6" />
+            <input class="text-input" id="sessMaxSlots" type="number" min="1" max="32" value="6" style="min-height:42px; padding:6px 10px;" />
           </div>
         </div>
-        <div class="form-row-2">
+        <div class="form-row-2-always">
           <div class="field-group">
             <label class="field-label" for="sessStart">Start Time</label>
-            <input class="text-input" id="sessStart" type="time" value="19:30" />
+            <input class="text-input" id="sessStart" type="time" value="19:30" style="min-height:42px; padding:6px 10px;" />
           </div>
           <div class="field-group">
             <label class="field-label" for="sessEnd">End Time</label>
-            <input class="text-input" id="sessEnd" type="time" value="21:30" />
+            <input class="text-input" id="sessEnd" type="time" value="21:30" style="min-height:42px; padding:6px 10px;" />
           </div>
         </div>
         <div class="field-group">
-          <label class="field-label" for="sessVenue">Venue &amp; Courts</label>
-          <input class="text-input" id="sessVenue" type="text" placeholder="e.g. Thomson CC Court 2 or Bishan CC Court 1 and Court 2" />
+          <label class="field-label" for="sessVenueSelect">Venue</label>
+          <select class="select-input" id="sessVenueSelect" style="width:100%; min-height:42px;">
+            <option value="Thomson CC">Thomson CC</option>
+            <option value="Bishan CC">Bishan CC</option>
+            <option value="Other">Other</option>
+          </select>
+          <input class="text-input" id="sessVenueOther" type="text" placeholder="Enter venue name..." style="display:none; margin-top:7px; min-height:42px;" />
         </div>
         <div class="field-group">
+          <label class="field-label">Court</label>
+          <div class="court-pills-grid" id="courtPillsGrid">
+            <button class="court-pill" type="button" data-court="1">Court 1</button>
+            <button class="court-pill" type="button" data-court="2">Court 2</button>
+            <button class="court-pill" type="button" data-court="3">Court 3</button>
+            <button class="court-pill" type="button" data-court="4">Court 4</button>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
           <label class="field-label" for="sessPlayersText">Players (one per line, numbers optional)</label>
-          <textarea class="textarea-input" id="sessPlayersText" style="min-height:150px;" placeholder="1. Alex&#10;2. Sam&#10;3."></textarea>
+          <textarea class="textarea-input" id="sessPlayersText" style="min-height:135px;" placeholder="1. Alex&#10;2. Sam&#10;3."></textarea>
         </div>
       </div>
       <div class="modal-foot">
@@ -1503,7 +1542,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v10</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v11</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1629,7 +1668,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v10';
+      const APP_VERSION = '2026.12.22-v11';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2659,6 +2698,60 @@
         showToast('Slot updated');
       }
 
+      function setVenueAndCourtControls(venueStr) {
+        const raw = (venueStr || '').trim();
+        const sel = document.getElementById('sessVenueSelect');
+        const otherInp = document.getElementById('sessVenueOther');
+
+        // Extract court numbers 1-4
+        const selectedCourts = new Set();
+        const courtMatches = raw.match(/\bcourts?\s*([1-4](?:\s*(?:and|&|,|-|\/)\s*(?:courts?\s*)?[1-4])*)\b/gi) || [];
+        courtMatches.forEach(m => {
+          (m.match(/[1-4]/g) || []).forEach(n => selectedCourts.add(n));
+        });
+
+        const baseVenue = raw
+          .replace(/\s*\bcourts?\s*\d+(?:\s*(?:and|&|,|-|\/)\s*(?:courts?\s*)?\d+)*\b/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/[\s,\-–&/]+$/, '')
+          .trim();
+
+        const low = baseVenue.toLowerCase();
+        if (low === 'thomson cc') {
+          sel.value = 'Thomson CC';
+          otherInp.style.display = 'none';
+          otherInp.value = '';
+        } else if (low === 'bishan cc') {
+          sel.value = 'Bishan CC';
+          otherInp.style.display = 'none';
+          otherInp.value = '';
+        } else {
+          sel.value = 'Other';
+          otherInp.style.display = 'block';
+          otherInp.value = baseVenue;
+        }
+
+        document.querySelectorAll('#courtPillsGrid .court-pill').forEach(btn => {
+          btn.classList.toggle('active', selectedCourts.has(btn.dataset.court));
+        });
+      }
+
+      function buildVenueAndCourtString() {
+        const selVal = document.getElementById('sessVenueSelect').value;
+        const base = selVal === 'Other'
+          ? document.getElementById('sessVenueOther').value.trim()
+          : selVal;
+        const courts = Array.from(document.querySelectorAll('#courtPillsGrid .court-pill.active'))
+          .map(b => Number(b.dataset.court))
+          .sort((a, b) => a - b);
+        let courtText = '';
+        if (courts.length === 1) courtText = `Court ${courts[0]}`;
+        else if (courts.length === 2) courtText = `Court ${courts[0]} and Court ${courts[1]}`;
+        else if (courts.length > 2) courtText = courts.map(n => `Court ${n}`).join(', ');
+        if (base && courtText) return `${base} ${courtText}`;
+        return base || courtText || 'Court 1';
+      }
+
       function openNewSessionModal(dateYmd) {
         if (state.role !== 'admin') return;
         state.editingSessionId = null;
@@ -2667,7 +2760,7 @@
         document.getElementById('sessMaxSlots').value = 6;
         document.getElementById('sessStart').value = '19:30';
         document.getElementById('sessEnd').value = '21:30';
-        document.getElementById('sessVenue').value = 'Thomson CC Court 1';
+        setVenueAndCourtControls('Thomson CC Court 1');
         document.getElementById('sessPlayersText').value = '';
         document.getElementById('deleteSessionBtn').style.visibility = 'hidden';
         openModal('sessionModal');
@@ -2683,7 +2776,7 @@
         document.getElementById('sessMaxSlots').value = sess.maxSlots;
         document.getElementById('sessStart').value = sess.start;
         document.getElementById('sessEnd').value = sess.end;
-        document.getElementById('sessVenue').value = sess.venue;
+        setVenueAndCourtControls(sess.venue);
         document.getElementById('sessPlayersText').value = sess.players.map((p, i) => `${i + 1}. ${p}`).join('\n');
         document.getElementById('deleteSessionBtn').style.visibility = 'visible';
         openModal('sessionModal');
@@ -2696,7 +2789,7 @@
         const maxSlots = Math.max(1, Number(document.getElementById('sessMaxSlots').value) || 6);
         const start = document.getElementById('sessStart').value || '19:30';
         const end = document.getElementById('sessEnd').value || '21:30';
-        const venue = document.getElementById('sessVenue').value.trim() || 'Court 1';
+        const venue = buildVenueAndCourtString();
         const players = document.getElementById('sessPlayersText').value.split('\n').map(l => l.replace(/^\s*\d+\.\s*/, '').trim());
         while (players.length > 0 && players[players.length - 1] === '' && players.length > maxSlots) players.pop();
         const nextObj = normalizeSession({
@@ -2901,6 +2994,22 @@
           closeModal('sessionModal');
           renderAll();
           showToast('Session deleted');
+        });
+
+        // Venue dropdown & Court multi-select pills inside Add/Edit Session modal
+        document.getElementById('sessVenueSelect').addEventListener('change', e => {
+          const otherInp = document.getElementById('sessVenueOther');
+          if (e.target.value === 'Other') {
+            otherInp.style.display = 'block';
+            otherInp.focus();
+          } else {
+            otherInp.style.display = 'none';
+          }
+        });
+        document.getElementById('courtPillsGrid').addEventListener('click', e => {
+          const btn = e.target.closest('.court-pill');
+          if (!btn) return;
+          btn.classList.toggle('active');
         });
 
         // Invite text modal

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v10",
-  "updatedAt": "2026-12-22T01:08:00+08:00",
-  "notes": "Fixed truncated female player names in 2w/1w mobile Split View by removing extra padding/bold width on .mn-female, switching mini-names from ellipsis to clip, and tightening font/letter-spacing."
+  "version": "2026.12.22-v11",
+  "updatedAt": "2026-12-22T01:24:00+08:00",
+  "notes": "Placed Start Time & End Time (and Date & Total Slots) side-by-side on mobile. Split Venue (dropdown: Thomson CC, Bishan CC, Other with custom text input) and Court (4 toggle options: Court 1-4, multi-select supported)."
 }
