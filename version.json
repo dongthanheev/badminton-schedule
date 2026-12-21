@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v11",
-  "updatedAt": "2026-12-22T01:24:00+08:00",
-  "notes": "Placed Start Time & End Time (and Date & Total Slots) side-by-side on mobile. Split Venue (dropdown: Thomson CC, Bishan CC, Other with custom text input) and Court (4 toggle options: Court 1-4, multi-select supported)."
+  "version": "2026.12.22-v12",
+  "updatedAt": "2026-12-22T01:28:00+08:00",
+  "notes": "Added inline permission dropdown (View Only / Can Join) per member link without changing the link URL (with update_token_role in Code.gs), and replaced the always-visible Extend dropdown with a clean expandable duration picker drawer."
 }

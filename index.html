@@ -1157,6 +1157,38 @@
     .tbadge.st-kicked { background: #fee2e2; color: #991b1b; }
     .token-meta { font-size: 12.5px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
     .token-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .token-role-select {
+      min-height: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    .token-role-select.role-join {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+    .extend-panel {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+    .extend-panel.open { display: flex; }
+    .extend-panel-label {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 800;
+      color: #166534;
+    }
 
     /* Icon Theme Grid */
     .icon-theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; }
@@ -1542,7 +1574,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v11</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v12</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1668,7 +1700,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v11';
+      const APP_VERSION = '2026.12.22-v12';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2306,14 +2338,17 @@
             : (isExpired
               ? `<span class="tbadge st-expired">Expired (${formatShortDate(t.expiresAt)})</span>`
               : `<span class="tbadge st-active">Active · ${t.expiresAt ? 'Exp ' + formatShortDate(t.expiresAt) : 'No Expiry'}</span>`);
-          const roleBadge = t.role === 'join'
-            ? '<span class="tbadge role-join">Can Join</span>'
-            : '<span class="tbadge role-view">View Only</span>';
           return `
             <div class="token-row ${stClass}">
               <div class="token-top">
                 <span class="token-label">${escapeHtml(t.label || 'Guest')}</span>
-                <div class="token-badges">${roleBadge}${stBadge}</div>
+                <div class="token-badges">
+                  <select class="token-role-select ${t.role === 'join' ? 'role-join' : ''}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
+                    <option value="view" ${t.role !== 'join' ? 'selected' : ''}>View Only</option>
+                    <option value="join" ${t.role === 'join' ? 'selected' : ''}>Can Join</option>
+                  </select>
+                  ${stBadge}
+                </div>
               </div>
               <div class="token-meta">
                 <span>Code: <code>${escapeHtml(t.token)}</code></span>
@@ -2321,17 +2356,18 @@
               </div>
               <div class="token-actions">
                 <button class="btn btn-xs" type="button" data-copy-token="${escapeHtml(t.token)}">Copy Link</button>
-                <select class="select-input" style="min-height:30px; font-size:12.5px; padding:0 6px;" data-extend-select="${escapeHtml(t.token)}">
-                  <option value="1d">+1 Day</option>
-                  <option value="7d" selected>+1 Week</option>
-                  <option value="1m">+1 Month</option>
-                  <option value="3m">+3 Months</option>
-                  <option value="6m">+6 Months</option>
-                  <option value="never">No Expiry</option>
-                </select>
-                <button class="btn btn-soft btn-xs" type="button" data-extend-token="${escapeHtml(t.token)}">Extend</button>
+                <button class="btn btn-soft btn-xs" type="button" data-toggle-extend="${escapeHtml(t.token)}">Extend</button>
                 ${!isRevoked ? `<button class="btn btn-danger btn-xs" type="button" data-kick-token="${escapeHtml(t.token)}">Kick</button>` : ''}
                 ${(isRevoked || isExpired) ? `<button class="btn btn-xs" type="button" data-delete-token="${escapeHtml(t.token)}">Delete</button>` : ''}
+              </div>
+              <div class="extend-panel" data-extend-panel="${escapeHtml(t.token)}">
+                <div class="extend-panel-label">Extend duration from today (keeps same link):</div>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="1d">+1 Day</button>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="7d">+1 Week</button>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="1m">+1 Month</button>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="3m">+3 Months</button>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="6m">+6 Months</button>
+                <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="never">No Expiry</button>
               </div>
             </div>
           `;
@@ -3118,11 +3154,39 @@
             btn.disabled = false; btn.textContent = 'Generate & Copy Link';
           }
         });
+        document.getElementById('tokenListContainer').addEventListener('change', async e => {
+          const roleSel = e.target.closest('[data-role-select]');
+          if (!roleSel) return;
+          const tok = roleSel.dataset.roleSelect;
+          const nextRole = roleSel.value === 'join' ? 'join' : 'view';
+          roleSel.disabled = true;
+          try {
+            const data = await apiPost({ action: 'update_token_role', token: tok, role: nextRole });
+            if (data && data.ok) {
+              state.tokens = data.tokens || [];
+              renderTokensList();
+              showToast(`Permission updated to ${nextRole === 'join' ? 'Can Join' : 'View Only'} (same link)!`);
+            } else {
+              showToast((data && data.error) || 'Failed to update permission. Redeploy Code.gs to enable.');
+              renderTokensList();
+            }
+          } catch (_) {
+            showToast('Network error updating permission.');
+            renderTokensList();
+          }
+        });
         document.getElementById('tokenListContainer').addEventListener('click', async e => {
           const copyBtn = e.target.closest('[data-copy-token]');
           if (copyBtn) {
             const link = buildInviteLink(copyBtn.dataset.copyToken);
             try { await navigator.clipboard.writeText(link); showToast('Invite link copied!'); } catch (_) { showToast(link); }
+            return;
+          }
+          const toggleExtBtn = e.target.closest('[data-toggle-extend]');
+          if (toggleExtBtn) {
+            const tok = toggleExtBtn.dataset.toggleExtend;
+            const panel = document.querySelector(`[data-extend-panel="${CSS.escape(tok)}"]`);
+            if (panel) panel.classList.toggle('open');
             return;
           }
           const kickBtn = e.target.closest('[data-kick-token]');
@@ -3135,10 +3199,9 @@
           const extBtn = e.target.closest('[data-extend-token]');
           if (extBtn) {
             const tok = extBtn.dataset.extendToken;
-            const sel = document.querySelector(`[data-extend-select="${CSS.escape(tok)}"]`);
-            const dur = sel ? sel.value : '7d';
+            const dur = extBtn.dataset.extendDur || '7d';
             const data = await apiPost({ action: 'extend_token', token: tok, durationCode: dur });
-            if (data && data.ok) { state.tokens = data.tokens || []; renderTokensList(); showToast(`Extended (${DURATION_LABELS[dur] || dur}).`); }
+            if (data && data.ok) { state.tokens = data.tokens || []; renderTokensList(); showToast(`Extended (${DURATION_LABELS[dur] || dur})!`); }
             else showToast((data && data.error) || 'Failed to extend.');
             return;
           }

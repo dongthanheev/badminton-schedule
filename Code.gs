@@ -426,6 +426,16 @@ function doPost(e) {
       return jsonOut_({ ok: true, token: rec, tokens: sortTokensNewestFirst_(tokData.tokens) });
     }
 
+    if (action === 'update_token_role') {
+      const target = String(body.token || '').trim();
+      const role = body.role === 'join' ? 'join' : 'view';
+      const rec = tokData.tokens.find(t => t && t.token === target);
+      if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
+      rec.role = role;
+      saveTokens_(tokFile, tokData.tokens);
+      return jsonOut_({ ok: true, token: rec, tokens: sortTokensNewestFirst_(tokData.tokens) });
+    }
+
     if (action === 'delete_token') {
       const target = String(body.token || '').trim();
       const before = tokData.tokens.length;
