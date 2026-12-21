@@ -115,6 +115,93 @@
       flex-shrink: 0;
     }
 
+    /* WhatsApp Contact Pill */
+    .wa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #15803d;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .wa-pill:hover {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+    .wa-pill svg {
+      width: 16px;
+      height: 16px;
+      fill: #16a34a;
+      flex-shrink: 0;
+    }
+
+    .wa-btn-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: #16a34a;
+      border: 1px solid #15803d;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .wa-btn-inline:hover {
+      background: #15803d;
+    }
+    .wa-btn-inline svg {
+      width: 16px;
+      height: 16px;
+      fill: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .slot-wa-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 13px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #14532d;
+    }
+    .slot-wa-notice svg {
+      width: 22px;
+      height: 22px;
+      fill: #16a34a;
+      flex-shrink: 0;
+    }
+    .slot-wa-link {
+      color: #15803d;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-wa-link:hover {
+      color: #166534;
+    }
+
     .brand-group {
       display: flex;
       align-items: center;
@@ -439,10 +526,32 @@
 
     @media (max-width: 919px) {
       .header-row {
-        flex-wrap: nowrap;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .brand-row-mobile-flex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
       }
       .header-right {
-        gap: 4px;
+        width: 100%;
+        gap: 6px;
+      }
+      .header-nav-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-cluster {
+        flex: 1 1 auto;
+        justify-content: space-between;
+      }
+      .range-label {
+        font-size: 14px;
+        text-align: center;
       }
       .header-right .quick-actions {
         display: none;
@@ -452,11 +561,14 @@
         align-items: center;
         gap: 6px;
         margin-top: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
       }
       .mobile-actions-row .btn {
-        flex: 1 1 auto;
-        min-height: 44px;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 42px;
+        padding: 0 6px;
+        font-size: 13.5px;
       }
       .controls-row {
         gap: 8px;
@@ -470,17 +582,44 @@
       }
       .legend-inline {
         width: 100%;
+        flex-wrap: wrap;
+        overflow-x: visible;
+        white-space: normal;
         justify-content: space-between;
+        gap: 4px 6px;
+      }
+      .legend-items {
+        flex-wrap: wrap;
+        gap: 2px 5px;
+      }
+      .legend-chip {
+        min-height: 30px;
+        padding: 2px 6px;
+        font-size: 12.5px;
+      }
+      .legend-status {
+        font-size: 12.5px;
       }
       .install-desktop-btn {
         display: none;
       }
+      .wa-desktop-pill {
+        display: none;
+      }
     }
     @media (min-width: 920px) {
+      .brand-row-mobile-flex {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
       .mobile-actions-row {
         display: none;
       }
       .install-mobile-btn {
+        display: none;
+      }
+      .wa-mobile-pill {
         display: none;
       }
     }
@@ -1172,9 +1311,48 @@
     }
 
     @media (max-width: 520px) {
+      .app-shell { padding: 8px 7px calc(26px + env(safe-area-inset-bottom)); }
+      .top-card { padding: 9px 10px; }
       .app-title { font-size: 16px; }
       .range-label { font-size: 13.5px; }
-      .seg-btn { padding: 0 7px; font-size: 13.5px; }
+      .seg-btn { padding: 0 6px; font-size: 13px; min-height: 38px; }
+      .day-cell { padding: 3px 1.5px 4px; }
+      .chip-type-a {
+        padding: 2px 1.5px 2px 3px;
+        border-left-width: 3px;
+        border-radius: 5px;
+      }
+      .chip-time {
+        font-size: 10.2px;
+        letter-spacing: -0.04em;
+      }
+      .chip-slots {
+        font-size: 10px;
+        gap: 2px;
+        letter-spacing: -0.02em;
+      }
+      .status-dot {
+        width: 5.5px;
+        height: 5.5px;
+      }
+      .detail-panel { padding: 11px; }
+      .detail-header {
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .detail-date-title {
+        font-size: 15.5px;
+        gap: 6px;
+        min-width: 0;
+        flex-wrap: nowrap;
+      }
+      .detail-header .btn {
+        flex-shrink: 0;
+        padding: 0 10px;
+        font-size: 13px;
+        min-height: 36px;
+      }
     }
   </style>
 </head>
@@ -1189,21 +1367,33 @@
       </div>
     </div>
 
-    <!-- Header & Navigation (Clean 2-Row Desktop Header, Compact Mobile Stack) -->
+    <!-- Header & Navigation (Clean 2-Row Desktop Header, Zero-Overlap Mobile Stack) -->
     <header class="top-card">
-      <!-- Row 1: Brand + Sync Status (Left) | Date Nav + Primary Actions (Right on Desktop) -->
+      <!-- Row 1: Brand + Sync Status + WhatsApp (Left) | Date Nav + Primary Actions (Right on Desktop) -->
       <div class="header-row">
-        <div class="brand-group">
-          <button class="app-icon-btn" id="openIconModalBtn" type="button" title="App Icon & Phone Install">
-            <img id="headerAppIcon" alt="App Icon" />
-          </button>
-          <div class="title-wrap">
-            <h1 class="app-title">Badminton Schedule</h1>
-            <button class="sync-pill" id="openSyncModalBtn" type="button" data-state="local" title="Cloud Sync & Auto-Update Settings">
-              <span class="sync-dot"></span>
-              <span id="syncStatusText">Local saved</span>
+        <div class="brand-row-mobile-flex">
+          <div class="brand-group">
+            <button class="app-icon-btn" id="openIconModalBtn" type="button" title="App Icon & Phone Install">
+              <img id="headerAppIcon" alt="App Icon" />
             </button>
+            <div class="title-wrap">
+              <h1 class="app-title">Badminton Schedule</h1>
+              <button class="sync-pill" id="openSyncModalBtn" type="button" data-state="local" title="Cloud Sync & Auto-Update Settings">
+                <span class="sync-dot"></span>
+                <span id="syncStatusText">Local saved</span>
+              </button>
+            </div>
           </div>
+
+          <a class="wa-pill wa-mobile-pill" id="waHeaderMobileBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="WhatsApp 89175684">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span>89175684</span>
+          </a>
+
+          <a class="wa-pill wa-desktop-pill" id="waHeaderDesktopBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="Message 89175684 on WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span>WhatsApp 89175684</span>
+          </a>
         </div>
 
         <div class="header-right">
@@ -1313,6 +1503,12 @@
         <button class="modal-close-btn" data-close-modal="slotModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
+        <div class="slot-wa-notice" id="slotWaNotice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+          <div>
+            Kindly message <a class="slot-wa-link" id="slotWaLink" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">89175684</a> to confirm the slot.
+          </div>
+        </div>
         <div class="field-group">
           <label class="field-label" for="slotPlayerInput" id="slotModalSub">Player Name</label>
           <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear slot)" autocomplete="off" />
@@ -1438,7 +1634,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v3</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v4</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1507,7 +1703,22 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v3';
+      const APP_VERSION = '2026.12.21-v4';
+      const HOST_WHATSAPP_DISPLAY = '89175684';
+      const HOST_WHATSAPP_INTL = '6589175684';
+      const WA_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>';
+
+      function buildWhatsAppUrl(sess, slotIdx = null) {
+        if (!sess) {
+          return `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent('Hi, I want to join the badminton game!')}`;
+        }
+        const d = parseYMD(sess.date);
+        const dateStr = `${DAYS_LONG[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+        const timeStr = format12hRange(sess.start, sess.end);
+        const slotPart = slotIdx !== null ? ` (Slot #${slotIdx + 1})` : '';
+        const msg = `Hi, I want to join the badminton game on ${dateStr} at ${timeStr}, ${sess.venue}${slotPart}.`;
+        return `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent(msg)}`;
+      }
       const STORAGE_KEY = 'badminton_schedule_data_v2';
       const CONFIG_KEY = 'badminton_schedule_config_v2';
       const PENDING_KEY = 'badminton_schedule_pending_sync_v2';
@@ -2116,6 +2327,7 @@
             <div class="players-grid">${slotsHtml}</div>
 
             <div class="session-actions">
+              <a class="wa-btn-inline" href="${escapeHtml(buildWhatsAppUrl(sess))}" target="_blank" rel="noopener noreferrer">${WA_ICON_SVG}<span>Join via WhatsApp</span></a>
               <button class="btn btn-sm" type="button" data-copy-session="${escapeHtml(sess.id)}">Copy Session</button>
               <button class="btn btn-sm" type="button" data-edit-session="${escapeHtml(sess.id)}">Edit Session</button>
             </div>
@@ -2811,6 +3023,9 @@
         state.editingSlot = { sessionId, slotIdx };
         document.getElementById('slotModalTitle').textContent = `Slot #${slotIdx + 1} — ${sess.start}`;
         document.getElementById('slotModalSub').textContent = `${sess.venue} (${sess.date})`;
+        const waLink = document.getElementById('slotWaLink');
+        waLink.href = buildWhatsAppUrl(sess, slotIdx);
+        waLink.textContent = HOST_WHATSAPP_DISPLAY;
         const input = document.getElementById('slotPlayerInput');
         input.value = sess.players[slotIdx] || '';
         openModal('slotModal');

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v3",
-  "updatedAt": "2026-12-21T20:05:00+08:00",
-  "notes": "Expanded desktop width (1480px), collapsed empty weeks in both Split and Full Grid modes, cohesive 2-row desktop header, upgraded Full Grid cards with venue-tinted headers, status pills, 2-column player lists for >6 slots, and clickable + Join slots."
+  "version": "2026.12.21-v4",
+  "updatedAt": "2026-12-21T20:15:00+08:00",
+  "notes": "Fixed mobile header overlap, legend wrapping, Type A chip time clipping, and single-row detail header. Added WhatsApp icon & link (89175684) with pre-filled join message in header, session cards, and clickable confirmation notice inside Slot Join modal."
 }
