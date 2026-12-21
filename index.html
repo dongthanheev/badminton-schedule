@@ -57,10 +57,122 @@
       color: inherit;
     }
 
+    /* Full-Screen Auth Loading & Lock Screen */
+    .auth-screen {
+      min-height: 100dvh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle at top left, #dcfce7 0%, #f3f6f5 48%, #e2e8f0 100%);
+    }
+    .auth-screen.show {
+      display: flex;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+      text-align: center;
+    }
+    .auth-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 17px;
+      margin: 0 auto 14px;
+      display: block;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
+    }
+    .auth-reason-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .auth-reason-pill.loading {
+      background: #e0f2fe;
+      color: #075985;
+    }
+    .auth-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    .auth-desc {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.5;
+    }
+    .auth-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+      transition: background 0.12s ease;
+    }
+    .auth-wa-btn:hover { background: #15803d; }
+    .auth-wa-btn svg { width: 20px; height: 20px; fill: #ffffff; flex-shrink: 0; }
+    .auth-details {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
+      text-align: left;
+    }
+    .auth-details summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      list-style: none;
+    }
+    .auth-details summary::-webkit-details-marker { display: none; }
+    .auth-code-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .app-shell {
+      display: none;
       max-width: 1480px;
       margin: 0 auto;
       padding: 10px 10px calc(28px + env(safe-area-inset-bottom));
+    }
+    .app-shell.show {
+      display: block;
     }
     @media (min-width: 920px) {
       .app-shell {
@@ -115,100 +227,12 @@
       flex-shrink: 0;
     }
 
-    /* WhatsApp Contact Pill */
-    .wa-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 34px;
-      padding: 0 10px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      border: 1px solid #86efac;
-      color: #15803d;
-      font-size: 13px;
-      font-weight: 800;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-    .wa-pill:hover {
-      background: #dcfce7;
-      border-color: #22c55e;
-    }
-    .wa-pill svg {
-      width: 16px;
-      height: 16px;
-      fill: #16a34a;
-      flex-shrink: 0;
-    }
-
-    .wa-btn-inline {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background: #16a34a;
-      border: 1px solid #15803d;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .wa-btn-inline:hover {
-      background: #15803d;
-    }
-    .wa-btn-inline svg {
-      width: 16px;
-      height: 16px;
-      fill: #ffffff;
-      flex-shrink: 0;
-    }
-
-    .slot-wa-notice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      border-radius: 11px;
-      padding: 10px 12px;
-      margin-bottom: 13px;
-      font-size: 14.5px;
-      line-height: 1.4;
-      color: #14532d;
-    }
-    .slot-wa-notice svg {
-      width: 22px;
-      height: 22px;
-      fill: #16a34a;
-      flex-shrink: 0;
-    }
-    .slot-wa-link {
-      color: #15803d;
-      font-weight: 800;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-    .slot-wa-link:hover {
-      color: #166534;
-    }
-
     .brand-group {
       display: flex;
       align-items: center;
       gap: 9px;
       min-width: 0;
     }
-
     .app-icon-btn {
       width: 40px;
       height: 40px;
@@ -221,11 +245,7 @@
       background: var(--brand);
       box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
     }
-    .app-icon-btn img {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .app-icon-btn img { width: 100%; height: 100%; display: block; }
 
     .title-wrap { min-width: 0; }
     .app-title {
@@ -237,25 +257,31 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
+    .status-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 12.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
       background: #f1f5f9;
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 2px 9px;
+      padding: 2px 8px;
       cursor: pointer;
-      margin-top: 2px;
       white-space: nowrap;
     }
+    .sync-pill.readonly-pill { cursor: default; }
     .sync-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #94a3b8;
       flex-shrink: 0;
@@ -264,6 +290,20 @@
     .sync-pill[data-state="saving"] .sync-dot { background: #f59e0b; }
     .sync-pill[data-state="offline"] .sync-dot { background: #ef4444; }
     .sync-pill[data-state="update"] .sync-dot { background: #3b82f6; }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .role-pill.admin { background: #dbeafe; color: #1e40af; }
+    .role-pill.join { background: #dcfce7; color: #166534; }
+    .role-pill.view { background: #f1f5f9; color: #475569; border: 1px solid var(--line); }
 
     .nav-cluster {
       display: flex;
@@ -274,10 +314,9 @@
       border-radius: 11px;
       flex-shrink: 0;
     }
-
     .icon-nav-btn {
       min-width: 36px;
-      min-height: 38px;
+      min-height: 36px;
       border: none;
       background: transparent;
       border-radius: 8px;
@@ -298,9 +337,8 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-
     .today-btn {
-      min-height: 38px;
+      min-height: 36px;
       padding: 0 10px;
       border-radius: 9px;
       border: 1px solid #cbd5e1;
@@ -324,7 +362,6 @@
       border-top: 1px solid var(--line-soft);
       flex-wrap: wrap;
     }
-
     .toolbar-left {
       display: flex;
       align-items: center;
@@ -332,7 +369,6 @@
       flex-wrap: wrap;
       min-width: 0;
     }
-
     .segmented {
       display: inline-flex;
       background: #eef2f1;
@@ -341,10 +377,9 @@
       gap: 2px;
       flex: 1 1 auto;
     }
-
     .seg-btn {
       flex: 1 1 auto;
-      min-height: 40px;
+      min-height: 38px;
       border: none;
       background: transparent;
       border-radius: 8px;
@@ -362,19 +397,9 @@
       color: var(--ink);
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
     }
-
     @media (min-width: 920px) {
-      .segmented {
-        flex: 0 0 auto;
-      }
-      .seg-btn {
-        flex: 0 0 auto;
-        min-height: 36px;
-        padding: 0 14px;
-      }
-      .btn-sm {
-        min-height: 38px;
-      }
+      .segmented { flex: 0 0 auto; }
+      .seg-btn { flex: 0 0 auto; min-height: 36px; padding: 0 14px; }
     }
 
     .quick-actions {
@@ -383,21 +408,20 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-
     .btn {
-      min-height: 42px;
-      padding: 0 13px;
+      min-height: 40px;
+      padding: 0 12px;
       border-radius: 10px;
       border: 1px solid var(--line);
       background: #ffffff;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
     .btn:hover { background: #f8fafc; }
@@ -412,47 +436,19 @@
       border-color: #a7f3d0;
       color: var(--brand-dark);
     }
+    .btn-share {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-share:hover { background: #1e40af; }
     .btn-danger {
       background: #fef2f2;
       border-color: #fecaca;
       color: #b91c1c;
     }
-    .btn-sm {
-      min-height: 38px;
-      padding: 0 11px;
-      font-size: 14px;
-    }
-
-    /* Filter Drawer */
-    .filter-drawer {
-      display: none;
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px solid var(--line-soft);
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .filter-drawer.open { display: flex; }
-
-    .search-input {
-      flex: 1 1 200px;
-      min-height: 42px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      font-size: 15px;
-    }
-    .select-input {
-      min-height: 42px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      font-size: 14.5px;
-      font-weight: 600;
-    }
+    .btn-sm { min-height: 36px; padding: 0 10px; font-size: 13.5px; }
+    .btn-xs { min-height: 30px; padding: 0 8px; font-size: 12.5px; border-radius: 8px; }
 
     /* Highlighted Install App Button */
     .install-app-btn {
@@ -464,68 +460,54 @@
       border-radius: 999px;
       border: 1px solid #0f172a;
       background: #0f172a;
-      color: #ffffff !important;
+      color: #ffffff;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      transition: background 0.12s ease, transform 0.1s ease;
     }
-    .install-app-btn:hover {
-      background: #1e293b;
-    }
-    .install-app-btn:active {
-      transform: scale(0.97);
-    }
-    .install-app-btn svg {
-      width: 15px;
-      height: 15px;
-      stroke: #34d399;
-      flex-shrink: 0;
-    }
-    @media (max-width: 919px) {
-      .install-app-btn {
-        min-height: 30px;
-        padding: 0 9px;
-        font-size: 12.5px;
-      }
-      .install-app-btn svg {
-        width: 14px;
-        height: 14px;
-      }
-    }
+    .install-app-btn:hover { background: #1e293b; }
+    .install-app-btn svg { width: 15px; height: 15px; stroke: #34d399; flex-shrink: 0; }
 
-    /* Legend Inline (integrated into Row 2 on desktop) */
+    .wa-btn-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: #16a34a;
+      border: 1px solid #15803d;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .wa-btn-inline:hover { background: #15803d; }
+    .wa-btn-inline svg { width: 16px; height: 16px; fill: #ffffff; flex-shrink: 0; }
+
+    /* Legend */
     .legend-inline {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 13px;
       color: var(--muted);
-      overflow-x: auto;
       white-space: nowrap;
-      flex-wrap: nowrap;
     }
-
-    .legend-items {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-sep {
-      color: #cbd5e1;
-      margin: 0 2px;
-    }
-
+    .legend-items { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-sep { color: #cbd5e1; margin: 0 2px; }
     .legend-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 34px;
-      padding: 3px 9px;
+      min-height: 32px;
+      padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid transparent;
       background: transparent;
@@ -533,250 +515,17 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.12s ease, border-color 0.12s ease;
     }
-    .legend-chip:hover {
-      background: #f1f5f9;
-    }
-    .legend-chip.active {
-      border-color: var(--ink);
-      background: #e2e8f0;
-    }
-    .legend-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      display: inline-block;
-      flex-shrink: 0;
-    }
+    .legend-chip:hover { background: #f1f5f9; }
+    .legend-chip.active { border-color: var(--ink); background: #e2e8f0; }
+    .legend-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
     .swatch.bishan { background: var(--bishan-bg); border: 2px solid var(--bishan-border); }
     .swatch.thomson { background: var(--thomson-bg); border: 2px solid var(--thomson-border); }
     .swatch.other { background: var(--other-bg); border: 2px solid var(--other-border); }
+    .dot-inline { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    .dot-inline {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    @media (max-width: 919px) {
-      .header-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .brand-row-mobile-flex {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        width: 100%;
-      }
-      .header-right {
-        width: 100%;
-        gap: 6px;
-      }
-      .header-nav-group {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .nav-cluster {
-        flex: 1 1 auto;
-        justify-content: space-between;
-      }
-      .range-label {
-        font-size: 14px;
-        text-align: center;
-      }
-      .header-right .quick-actions {
-        display: none;
-      }
-      .mobile-actions-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 8px;
-        flex-wrap: nowrap;
-      }
-      .mobile-actions-row .btn {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 42px;
-        padding: 0 6px;
-        font-size: 13.5px;
-      }
-      .controls-row {
-        gap: 8px;
-      }
-      .toolbar-left {
-        width: 100%;
-        gap: 8px;
-      }
-      .segmented {
-        width: 100%;
-      }
-      .legend-inline {
-        width: 100%;
-        flex-wrap: wrap;
-        overflow-x: visible;
-        white-space: normal;
-        justify-content: space-between;
-        gap: 4px 6px;
-      }
-      .legend-items {
-        flex-wrap: wrap;
-        gap: 2px 5px;
-      }
-      .legend-chip {
-        min-height: 30px;
-        padding: 2px 6px;
-        font-size: 12.5px;
-      }
-      .legend-status {
-        font-size: 12.5px;
-      }
-      .install-desktop-btn {
-        display: none;
-      }
-      .wa-desktop-pill {
-        display: none;
-      }
-    }
-    @media (min-width: 920px) {
-      .brand-row-mobile-flex {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .mobile-actions-row {
-        display: none;
-      }
-      .install-mobile-btn {
-        display: none;
-      }
-      .wa-mobile-pill {
-        display: none;
-      }
-    }
-
-    /* Calendar Grid Card */
-    .calendar-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-    }
-
-    .calendar-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    .calendar-inner.full-grid-mode {
-      min-width: 1020px;
-    }
-
-    .dow-header {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      background: #f8fafc;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .dow-cell {
-      text-align: center;
-      padding: 8px 2px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-    .dow-cell.weekend { color: var(--brand-dark); }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-
-    .day-cell {
-      min-height: 76px;
-      border-right: 1px solid var(--line-soft);
-      border-bottom: 1px solid var(--line-soft);
-      padding: 4px 3px 5px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: #ffffff;
-      position: relative;
-      transition: background 0.12s ease;
-    }
-    .day-cell:nth-child(7n) { border-right: none; }
-    .day-cell.outside-month { background: #f8fafc; color: #94a3b8; }
-    .day-cell.view-2w { min-height: 98px; }
-    .day-cell.view-1w { min-height: 150px; }
-    .day-cell.full-cell { min-height: 165px; padding: 6px; cursor: default; }
-    /* Collapse empty weeks in BOTH Split and Full Grid modes */
-    .day-cell.empty-week,
-    .day-cell.full-cell.empty-week {
-      min-height: 44px;
-      max-height: 52px;
-      padding: 4px 6px;
-      overflow: hidden;
-    }
-    .day-cell.empty-week .day-num {
-      font-size: 12.5px;
-      width: 22px;
-      height: 22px;
-      color: #94a3b8;
-    }
-
-    .day-cell.selected {
-      background: #f0fdf4;
-      box-shadow: inset 0 0 0 2px var(--brand);
-    }
-    .day-cell.search-dim {
-      opacity: 0.34;
-    }
-    .day-cell.search-hit {
-      background: #fef9c3 !important;
-      box-shadow: inset 0 0 0 2.5px #f59e0b !important;
-      opacity: 1 !important;
-    }
-    .day-cell.search-hit .day-num {
-      background: #f59e0b;
-      color: #ffffff;
-    }
-    .day-cell.search-hit.selected {
-      box-shadow: inset 0 0 0 2.5px #d97706 !important;
-    }
-    .chip-type-a.search-chip-hit {
-      box-shadow: 0 0 0 2px #f59e0b;
-    }
-    .chip-type-a.search-item-dim,
-    .full-session-card.search-item-dim {
-      opacity: 0.32;
-    }
-    .full-session-card.search-card-hit {
-      box-shadow: 0 0 0 2.5px #f59e0b, 0 4px 12px rgba(245, 158, 11, 0.22);
-    }
-    .full-slot-chip.slot-search-hit,
-    .slot-row.slot-search-hit {
-      background: #fef08a !important;
-      border-color: #f59e0b !important;
-    }
-
-    /* Always-visible player search bar & highlight summary */
+    /* Search Bar & Highlight Summary */
     .search-bar-row {
       display: flex;
       align-items: center;
@@ -788,7 +537,7 @@
     }
     .search-box-wrap {
       position: relative;
-      flex: 1 1 240px;
+      flex: 1 1 220px;
       min-width: 0;
     }
     .search-box-wrap svg {
@@ -801,7 +550,7 @@
       stroke: #64748b;
       pointer-events: none;
     }
-    .search-box-wrap .search-input {
+    .search-input {
       width: 100%;
       min-height: 38px;
       padding: 0 34px 0 34px;
@@ -810,7 +559,7 @@
       background: #f8fafc;
       font-size: 14.5px;
     }
-    .search-box-wrap .search-input:focus {
+    .search-input:focus {
       outline: none;
       border-color: #f59e0b;
       background: #ffffff;
@@ -829,7 +578,6 @@
       color: #334155;
       font-size: 15px;
       font-weight: 800;
-      line-height: 1;
       cursor: pointer;
       display: none;
       align-items: center;
@@ -853,7 +601,6 @@
     .search-date-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid #d97706;
@@ -864,22 +611,118 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .search-date-pill:hover {
-      background: #f59e0b;
-      color: #ffffff;
-    }
+    .search-date-pill:hover { background: #f59e0b; color: #ffffff; }
 
-    .day-num-row {
-      display: flex;
+    /* Filter Drawer */
+    .filter-drawer {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      gap: 8px;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 2px;
+    }
+    .filter-drawer.open { display: flex; }
+    .select-input {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
     }
 
+    /* Mobile vs Desktop Header Flow */
+    @media (max-width: 919px) {
+      .header-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .brand-row-mobile-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+      .header-right { width: 100%; }
+      .header-nav-group { width: 100%; justify-content: space-between; }
+      .nav-cluster { flex: 1 1 auto; justify-content: space-between; }
+      .header-right .quick-actions { display: none; }
+      .mobile-actions-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+      .mobile-actions-row .btn { flex: 1 1 0; min-width: 72px; min-height: 40px; padding: 0 8px; font-size: 13px; }
+      .controls-row { gap: 8px; }
+      .toolbar-left { width: 100%; gap: 8px; }
+      .segmented { width: 100%; }
+      .legend-inline { width: 100%; flex-wrap: wrap; white-space: normal; justify-content: space-between; gap: 4px 6px; }
+      .legend-items { flex-wrap: wrap; gap: 2px 5px; }
+      .install-desktop-btn { display: none; }
+    }
+    @media (min-width: 920px) {
+      .brand-row-mobile-flex { display: flex; align-items: center; gap: 10px; }
+      .mobile-actions-row { display: none; }
+      .install-mobile-btn { display: none; }
+    }
+
+    /* Calendar Grid */
+    .calendar-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .calendar-scroll { width: 100%; overflow-x: auto; }
+    .calendar-inner.full-grid-mode { min-width: 1020px; }
+    .dow-header {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+    .dow-cell {
+      text-align: center;
+      padding: 8px 2px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .dow-cell.weekend { color: var(--brand-dark); }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .day-cell {
+      min-height: 76px;
+      border-right: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 4px 3px 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+      position: relative;
+    }
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell.outside-month { background: #f8fafc; color: #94a3b8; }
+    .day-cell.view-2w { min-height: 98px; }
+    .day-cell.view-1w { min-height: 150px; }
+    .day-cell.full-cell { min-height: 165px; padding: 6px; cursor: default; }
+    .day-cell.empty-week,
+    .day-cell.full-cell.empty-week {
+      min-height: 44px;
+      max-height: 52px;
+      padding: 4px 6px;
+      overflow: hidden;
+    }
+    .day-cell.empty-week .day-num { font-size: 12.5px; width: 22px; height: 22px; color: #94a3b8; }
+    .day-cell.selected { background: #f0fdf4; box-shadow: inset 0 0 0 2px var(--brand); }
+    .day-cell.search-dim { opacity: 0.34; }
+    .day-cell.search-hit {
+      background: #fef9c3 !important;
+      box-shadow: inset 0 0 0 2.5px #f59e0b !important;
+      opacity: 1 !important;
+    }
+    .day-cell.search-hit .day-num { background: #f59e0b; color: #ffffff; }
+    .day-num-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
     .day-num {
       font-size: 13.5px;
       font-weight: 800;
-      line-height: 1;
       width: 24px;
       height: 24px;
       border-radius: 50%;
@@ -888,18 +731,10 @@
       justify-content: center;
       font-variant-numeric: tabular-nums;
     }
-    .day-cell.is-today .day-num {
-      background: var(--brand);
-      color: #ffffff;
-    }
+    .day-cell.is-today .day-num { background: var(--brand); color: #ffffff; }
+    .month-tag { font-size: 11px; font-weight: 700; color: var(--subtle); }
 
-    .month-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--subtle);
-    }
-
-    /* Type A Compact Session Chip (Time + Status/Count ONLY, venue by color) */
+    /* Type A Compact Mobile Chip */
     .chip-type-a {
       border-radius: 6px;
       padding: 3px 3px 3px 5px;
@@ -912,59 +747,19 @@
       font-variant-numeric: tabular-nums;
       overflow: hidden;
     }
-    .chip-type-a.venue-bishan {
-      background: var(--bishan-bg);
-      border-left-color: var(--bishan-border);
-      color: var(--bishan-ink);
-    }
-    .chip-type-a.venue-thomson {
-      background: var(--thomson-bg);
-      border-left-color: var(--thomson-border);
-      color: var(--thomson-ink);
-    }
-
-    .chip-time {
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-    .chip-slots {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-    .status-dot {
-      width: 6.5px;
-      height: 6.5px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .chip-type-a.venue-bishan { background: var(--bishan-bg); border-left-color: var(--bishan-border); color: var(--bishan-ink); }
+    .chip-type-a.venue-thomson { background: var(--thomson-bg); border-left-color: var(--thomson-border); color: var(--thomson-ink); }
+    .chip-type-a.search-chip-hit { box-shadow: 0 0 0 2px #f59e0b; }
+    .chip-type-a.search-item-dim, .full-session-card.search-item-dim { opacity: 0.32; }
+    .chip-time { font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
+    .chip-slots { display: flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+    .status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; flex-shrink: 0; }
     .status-dot.open { background: var(--open-dot); }
     .status-dot.full { background: var(--full-dot); }
+    .mini-names { margin-top: 2px; padding-top: 2px; border-top: 1px dashed rgba(15, 23, 42, 0.15); font-size: 11.5px; display: flex; flex-direction: column; gap: 1px; }
+    .mini-names span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .mini-names {
-      margin-top: 2px;
-      padding-top: 2px;
-      border-top: 1px dashed rgba(15, 23, 42, 0.15);
-      font-size: 11.5px;
-      line-height: 1.25;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-    }
-    .mini-names span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Full Grid Session Card (Polished venue-tinted header + compact clickable slots) */
+    /* Full Grid Cards */
     .full-session-card {
       border-radius: 10px;
       border: 1px solid var(--line);
@@ -973,24 +768,11 @@
       margin-top: 4px;
       overflow: hidden;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-      transition: box-shadow 0.12s ease, border-color 0.12s ease;
     }
-    .full-session-card:hover {
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.09);
-    }
-    .full-session-card.venue-bishan {
-      border-left-color: var(--bishan-border);
-      border-color: #bbf7d0;
-    }
-    .full-session-card.venue-thomson {
-      border-left-color: var(--thomson-border);
-      border-color: #bfdbfe;
-    }
-    .full-session-card.venue-other {
-      border-left-color: var(--other-border);
-      border-color: #fde68a;
-    }
-
+    .full-session-card.venue-bishan { border-left-color: var(--bishan-border); border-color: #bbf7d0; }
+    .full-session-card.venue-thomson { border-left-color: var(--thomson-border); border-color: #bfdbfe; }
+    .full-session-card.venue-other { border-left-color: var(--other-border); border-color: #fde68a; }
+    .full-session-card.search-card-hit { box-shadow: 0 0 0 2.5px #f59e0b, 0 4px 12px rgba(245, 158, 11, 0.22); }
     .full-card-head-strip {
       display: flex;
       justify-content: space-between;
@@ -1001,89 +783,27 @@
       color: var(--other-ink);
       border-bottom: 1px solid #fde68a;
     }
-    .full-session-card.venue-bishan .full-card-head-strip {
-      background: var(--bishan-bg);
-      color: var(--bishan-ink);
-      border-bottom-color: #bbf7d0;
-    }
-    .full-session-card.venue-thomson .full-card-head-strip {
-      background: var(--thomson-bg);
-      color: var(--thomson-ink);
-      border-bottom-color: #bfdbfe;
-    }
-
-    .full-card-time {
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .full-session-card.venue-bishan .full-card-head-strip { background: var(--bishan-bg); color: var(--bishan-ink); border-bottom-color: #bbf7d0; }
+    .full-session-card.venue-thomson .full-card-head-strip { background: var(--thomson-bg); color: var(--thomson-ink); border-bottom-color: #bfdbfe; }
+    .full-card-time { font-size: 12.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .full-card-edit-btn {
       border: 1px solid rgba(15, 23, 42, 0.14);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       color: inherit;
       font-size: 11px;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
       cursor: pointer;
-      line-height: 1.2;
-      flex-shrink: 0;
     }
-    .full-card-edit-btn:hover {
-      background: #ffffff;
-    }
-
-    .full-card-body {
-      padding: 6px 7px 7px;
-    }
-
-    .full-card-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-
-    .full-card-venue {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      line-height: 1.25;
-      min-width: 0;
-    }
-
-    .full-status-pill {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
-    .full-status-pill.open {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .full-status-pill.full {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .full-slots-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 3px;
-    }
-    .full-slots-grid.two-col {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 4px;
-    }
-
+    .full-card-body { padding: 6px 7px 7px; }
+    .full-card-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 5px; }
+    .full-card-venue { font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.25; min-width: 0; }
+    .full-status-pill { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .full-status-pill.open { background: #dcfce7; color: #166534; }
+    .full-status-pill.full { background: #fee2e2; color: #991b1b; }
+    .full-slots-grid { display: grid; grid-template-columns: 1fr; gap: 3px; }
+    .full-slots-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 4px; }
     .full-slot-chip {
       display: flex;
       align-items: center;
@@ -1094,54 +814,18 @@
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       font-size: 12px;
-      line-height: 1.25;
       text-align: left;
-      cursor: pointer;
-      min-width: 0;
-      transition: background 0.1s ease, border-color 0.1s ease;
-    }
-    .full-slot-chip:hover {
-      background: #eef2f6;
-      border-color: #94a3b8;
-    }
-    .full-slot-chip.empty-slot {
-      border-style: dashed;
-      border-color: #6ee7b7;
-      background: #ecfdf5;
-      color: #047857;
-      font-weight: 700;
-    }
-    .full-slot-chip.empty-slot:hover {
-      background: #d1fae5;
-      border-color: #059669;
-    }
-    .full-slot-idx {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--subtle);
-      min-width: 14px;
-      text-align: right;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
-    .full-slot-chip.empty-slot .full-slot-idx {
-      color: #059669;
-    }
-    .full-slot-name {
-      font-weight: 600;
-      color: var(--ink);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
       min-width: 0;
     }
-    .full-slot-chip.empty-slot .full-slot-name {
-      color: #047857;
-      font-weight: 700;
-    }
+    .full-slot-chip.clickable { cursor: pointer; }
+    .full-slot-chip.clickable:hover { background: #eef2f6; border-color: #94a3b8; }
+    .full-slot-chip.empty-slot { border-style: dashed; border-color: #cbd5e1; background: #ffffff; color: #64748b; }
+    .full-slot-chip.empty-slot.clickable { border-color: #6ee7b7; background: #ecfdf5; color: #047857; font-weight: 700; }
+    .full-slot-chip.slot-search-hit, .slot-row.slot-search-hit { background: #fef08a !important; border-color: #f59e0b !important; }
+    .full-slot-idx { font-size: 10.5px; font-weight: 800; color: var(--subtle); min-width: 14px; text-align: right; flex-shrink: 0; }
+    .full-slot-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 
-    /* Selected Day Detail Panel (Split View Bottom) */
+    /* Detail Panel & Session Cards */
     .detail-panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -1149,37 +833,17 @@
       padding: 14px;
       box-shadow: var(--shadow);
     }
-
     .detail-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--line-soft);
       margin-bottom: 12px;
     }
-
-    .detail-date-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 17.5px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .badge-today {
-      font-size: 12.5px;
-      font-weight: 800;
-      background: var(--brand-soft);
-      color: var(--brand-dark);
-      border: 1px solid #a7f3d0;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
+    .detail-date-title { display: flex; align-items: center; gap: 8px; font-size: 17.5px; font-weight: 800; margin: 0; }
+    .badge-today { font-size: 12px; font-weight: 800; background: var(--brand-soft); color: var(--brand-dark); border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 999px; }
     .session-detail-card {
       border: 1px solid var(--line);
       border-left: 5px solid var(--other-border);
@@ -1191,56 +855,14 @@
     .session-detail-card:last-child { margin-bottom: 0; }
     .session-detail-card.venue-bishan { border-left-color: var(--bishan-border); }
     .session-detail-card.venue-thomson { border-left-color: var(--thomson-border); }
-
-    .session-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .session-time-big {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .session-venue-big {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .slot-pill {
-      font-size: 13.5px;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .slot-pill.open {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .slot-pill.full {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .players-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-    @media (max-width: 420px) {
-      .players-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    .session-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .session-time-big { font-size: 17px; font-weight: 800; }
+    .session-venue-big { font-size: 15.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .slot-pill { font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .slot-pill.open { background: #dcfce7; color: #166534; }
+    .slot-pill.full { background: #fee2e2; color: #991b1b; }
+    .players-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    @media (max-width: 420px) { .players-grid { grid-template-columns: 1fr; } }
     .slot-row {
       display: flex;
       align-items: center;
@@ -1250,66 +872,22 @@
       border-radius: 10px;
       border: 1px solid var(--line);
       background: #f8fafc;
-      cursor: pointer;
       text-align: left;
       width: 100%;
     }
-    .slot-row:hover { border-color: #94a3b8; background: #f1f5f9; }
-    .slot-row.empty-slot {
-      border-style: dashed;
-      border-color: #94a3b8;
-      background: #ffffff;
-      color: var(--brand-dark);
-    }
+    .slot-row.clickable { cursor: pointer; }
+    .slot-row.clickable:hover { border-color: #94a3b8; background: #f1f5f9; }
+    .slot-row.empty-slot { border-style: dashed; border-color: #cbd5e1; background: #ffffff; color: #64748b; }
+    .slot-row.empty-slot.clickable { border-color: #10b981; color: var(--brand-dark); }
+    .slot-index { font-size: 13.5px; font-weight: 800; color: var(--subtle); min-width: 22px; font-variant-numeric: tabular-nums; }
+    .slot-name { font-size: 15.5px; font-weight: 600; flex: 1; word-break: break-word; }
+    .slot-edit-hint { font-size: 12px; color: var(--subtle); font-weight: 700; }
+    mark.hl { background: var(--highlight); padding: 0 3px; border-radius: 4px; color: #0f172a; }
+    .session-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+    .list-view-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .list-day-heading { font-size: 16px; font-weight: 800; margin: 4px 0 6px; }
 
-    .slot-index {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--subtle);
-      min-width: 22px;
-      font-variant-numeric: tabular-nums;
-    }
-    .slot-name {
-      font-size: 15.5px;
-      font-weight: 600;
-      flex: 1;
-      word-break: break-word;
-    }
-    .slot-edit-hint {
-      font-size: 12.5px;
-      color: var(--subtle);
-      font-weight: 600;
-    }
-
-    mark.hl {
-      background: var(--highlight);
-      padding: 0 3px;
-      border-radius: 4px;
-    }
-
-    .session-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--line-soft);
-    }
-
-    /* List View */
-    .list-view-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .list-day-heading {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 4px 0 6px;
-      color: var(--ink);
-    }
-
-    /* Modals — Guaranteed visible Close button on iPhone Safari */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1321,10 +899,7 @@
       justify-content: center;
       padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-box {
       background: #ffffff;
       width: 100%;
@@ -1336,7 +911,7 @@
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
     }
-
+    .modal-box.wide { max-width: 680px; }
     .modal-head {
       display: flex;
       align-items: center;
@@ -1344,15 +919,9 @@
       gap: 10px;
       padding: 13px 15px;
       border-bottom: 1px solid var(--line);
-      background: #ffffff;
       flex-shrink: 0;
     }
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-      margin: 0;
-    }
-
+    .modal-title { font-size: 17px; font-weight: 800; margin: 0; }
     .modal-close-btn {
       min-height: 40px;
       padding: 0 13px;
@@ -1361,21 +930,10 @@
       background: #f1f5f9;
       font-size: 14.5px;
       font-weight: 800;
-      color: var(--ink);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       flex-shrink: 0;
     }
-
-    .modal-body {
-      padding: 15px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      flex: 1 1 auto;
-    }
-
+    .modal-body { padding: 15px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; }
     .modal-foot {
       display: flex;
       justify-content: space-between;
@@ -1387,68 +945,91 @@
       flex-shrink: 0;
       flex-wrap: wrap;
     }
-
     .field-group { margin-bottom: 12px; }
-    .field-label {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--ink);
-    }
+    .field-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
     .text-input, .textarea-input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
-      font-size: 15.5px;
+      font-size: 15px;
       background: #ffffff;
     }
     .textarea-input {
-      min-height: 190px;
+      min-height: 180px;
       resize: vertical;
       line-height: 1.45;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14.5px;
+      font-size: 14px;
     }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .icon-theme-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 10px 0 14px;
-    }
-    .theme-card {
-      border: 2px solid var(--line);
+    /* Admin Share & Access Modal */
+    .create-token-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
+      padding: 13px;
+      margin-bottom: 16px;
+    }
+    .duration-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .dur-pill {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
       background: #ffffff;
-    }
-    .theme-card.active {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-    }
-    .theme-card img {
-      width: 60px;
-      height: 60px;
-      border-radius: 14px;
-      display: block;
-      margin: 0 auto 6px;
-    }
-    .theme-card span {
       font-size: 13px;
       font-weight: 700;
-      display: block;
+      cursor: pointer;
     }
+    .dur-pill.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .token-list { display: flex; flex-direction: column; gap: 9px; }
+    .token-row {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .token-row.revoked, .token-row.expired { background: #f8fafc; opacity: 0.85; }
+    .token-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .token-label { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .token-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tbadge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tbadge.role-view { background: #e2e8f0; color: #334155; }
+    .tbadge.role-join { background: #dbeafe; color: #1e40af; }
+    .tbadge.st-active { background: #dcfce7; color: #166534; }
+    .tbadge.st-expired { background: #fef3c7; color: #92400e; }
+    .tbadge.st-kicked { background: #fee2e2; color: #991b1b; }
+    .token-meta { font-size: 12.5px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+    .token-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
+    /* Icon Theme Grid */
+    .icon-theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; }
+    .theme-card { border: 2px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; background: #ffffff; }
+    .theme-card.active { border-color: var(--brand); background: var(--brand-soft); }
+    .theme-card img { width: 60px; height: 60px; border-radius: 14px; display: block; margin: 0 auto 6px; }
+    .theme-card span { font-size: 13px; font-weight: 700; display: block; }
+
+    /* Toast */
     .toast {
       position: fixed;
       left: 50%;
@@ -1458,7 +1039,7 @@
       color: #ffffff;
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -1468,95 +1049,91 @@
       max-width: 92vw;
       text-align: center;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 520px) {
       .app-shell { padding: 8px 7px calc(26px + env(safe-area-inset-bottom)); }
       .top-card { padding: 9px 10px; }
       .app-title { font-size: 16px; }
       .range-label { font-size: 13.5px; }
-      .seg-btn { padding: 0 6px; font-size: 13px; min-height: 38px; }
+      .seg-btn { padding: 0 6px; font-size: 13px; min-height: 36px; }
       .day-cell { padding: 3px 1.5px 4px; }
-      .chip-type-a {
-        padding: 2px 1.5px 2px 3px;
-        border-left-width: 3px;
-        border-radius: 5px;
-      }
-      .chip-time {
-        font-size: 10.2px;
-        letter-spacing: -0.04em;
-      }
-      .chip-slots {
-        font-size: 10px;
-        gap: 2px;
-        letter-spacing: -0.02em;
-      }
-      .status-dot {
-        width: 5.5px;
-        height: 5.5px;
-      }
+      .chip-type-a { padding: 2px 1.5px 2px 3px; border-left-width: 3px; border-radius: 5px; }
+      .chip-time { font-size: 10.2px; letter-spacing: -0.04em; }
+      .chip-slots { font-size: 10px; gap: 2px; letter-spacing: -0.02em; }
+      .status-dot { width: 5.5px; height: 5.5px; }
       .detail-panel { padding: 11px; }
-      .detail-header {
-        flex-wrap: nowrap;
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-      .detail-date-title {
-        font-size: 15.5px;
-        gap: 6px;
-        min-width: 0;
-        flex-wrap: nowrap;
-      }
-      .detail-header .btn {
-        flex-shrink: 0;
-        padding: 0 10px;
-        font-size: 13px;
-        min-height: 36px;
-      }
+      .detail-date-title { font-size: 15.5px; gap: 6px; }
+      .install-app-btn { min-height: 30px; padding: 0 9px; font-size: 12.5px; }
+      .install-app-btn svg { width: 14px; height: 14px; }
+      .form-row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Automatic Remote Update / Conflict Banner -->
+  <!-- LOADING / ACCESS CHECK SCREEN -->
+  <section class="auth-screen show" id="loadingScreen">
+    <div class="auth-card">
+      <div class="spinner"></div>
+      <div class="auth-reason-pill loading">Checking Access</div>
+      <h1 class="auth-title">Badminton Schedule</h1>
+      <p class="auth-desc" style="margin-bottom:0;">Verifying your invite link and loading the latest schedule...</p>
+    </div>
+  </section>
+
+  <!-- LOCK SCREEN (Shown when invite token is missing, invalid, expired, or revoked) -->
+  <section class="auth-screen" id="lockScreen">
+    <div class="auth-card">
+      <img class="auth-icon" id="lockAppIcon" alt="Badminton Schedule" />
+      <div class="auth-reason-pill" id="lockReasonPill">Access Required</div>
+      <h1 class="auth-title">Access Expired or Unavailable</h1>
+      <p class="auth-desc" id="lockDesc">
+        This invite link has expired or you no longer have access to the Badminton Schedule. Please contact the host via WhatsApp to request a new link.
+      </p>
+      <a class="auth-wa-btn" id="lockWhatsappBtn" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+        <span>Contact Host via WhatsApp</span>
+      </a>
+
+      <details class="auth-details" id="newCodeDetails">
+        <summary>Have a new access code?</summary>
+        <div class="auth-code-row">
+          <input class="text-input" id="manualCodeInput" type="text" placeholder="Paste invite link or access code" autocomplete="off" style="min-height:42px;" />
+          <button class="btn btn-primary btn-sm" id="applyManualCodeBtn" type="button" style="min-height:42px;">Open</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL (Hidden until token is verified) -->
+  <div class="app-shell" id="appShell">
     <div class="update-banner" id="updateBanner">
-      <div id="updateBannerText">A newer schedule update is available.</div>
+      <div id="updateBannerText">A newer version is available.</div>
       <div class="banner-actions">
         <button class="btn btn-primary btn-sm" id="applyUpdateBtn" type="button">Update Now</button>
         <button class="btn btn-sm" id="dismissUpdateBtn" type="button">Later</button>
       </div>
     </div>
 
-    <!-- Header & Navigation (Clean 2-Row Desktop Header, Zero-Overlap Mobile Stack) -->
     <header class="top-card">
-      <!-- Row 1: Brand + Sync Status + WhatsApp (Left) | Date Nav + Primary Actions (Right on Desktop) -->
+      <!-- Row 1 -->
       <div class="header-row">
         <div class="brand-row-mobile-flex">
           <div class="brand-group">
-            <button class="app-icon-btn" id="openIconModalBtn" type="button" title="App Icon & Phone Install">
+            <button class="app-icon-btn" id="openIconModalBtn" type="button" title="App Icon & Install">
               <img id="headerAppIcon" alt="App Icon" />
             </button>
             <div class="title-wrap">
               <h1 class="app-title">Badminton Schedule</h1>
-              <button class="sync-pill" id="openSyncModalBtn" type="button" data-state="local" title="Cloud Sync & Auto-Update Settings">
-                <span class="sync-dot"></span>
-                <span id="syncStatusText">Local saved</span>
-              </button>
+              <div class="status-pills-row">
+                <button class="sync-pill" id="openSyncModalBtn" type="button" data-state="synced" title="Sync Status">
+                  <span class="sync-dot"></span>
+                  <span id="syncStatusText">Synced</span>
+                </button>
+                <span class="role-pill view" id="roleBadge">View Only</span>
+              </div>
             </div>
           </div>
-
-          <a class="wa-pill wa-mobile-pill" id="waHeaderMobileBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="WhatsApp 89175684">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
-            <span>89175684</span>
-          </a>
-
-          <a class="wa-pill wa-desktop-pill" id="waHeaderDesktopBtn" href="https://wa.me/6589175684?text=Hi%2C%20I%20want%20to%20join%20the%20badminton%20game!" target="_blank" rel="noopener noreferrer" title="Message 89175684 on WhatsApp">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
-            <span>WhatsApp 89175684</span>
-          </a>
         </div>
 
         <div class="header-right">
@@ -1570,23 +1147,25 @@
           </div>
 
           <div class="quick-actions">
-            <button class="btn btn-sm" id="toggleGridModeBtn" type="button" title="Switch between Mobile Split View and Wide Full Grid">Split</button>
-            <button class="btn btn-sm" id="toggleFilterBtn" type="button">Search</button>
-            <button class="btn btn-soft btn-sm" id="openTextSyncBtn" type="button">&#8644; Text Sync</button>
-            <button class="btn btn-primary btn-sm" id="addSessionTopBtn" type="button">+ Add</button>
+            <button class="btn btn-sm" id="toggleGridModeBtn" type="button">Split</button>
+            <button class="btn btn-sm" id="toggleFilterBtn" type="button">Filter</button>
+            <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtn" type="button">&#8644; Text Sync</button>
+            <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtn" type="button">Share &amp; Access</button>
+            <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtn" type="button">+ Add</button>
           </div>
         </div>
       </div>
 
-      <!-- Mobile Primary Actions Row (Hidden on Desktop >= 920px) -->
+      <!-- Mobile Primary Actions -->
       <div class="mobile-actions-row">
         <button class="btn btn-sm" id="toggleGridModeBtnMobile" type="button">Split</button>
-        <button class="btn btn-sm" id="toggleFilterBtnMobile" type="button">Search</button>
-        <button class="btn btn-soft btn-sm" id="openTextSyncBtnMobile" type="button">&#8644; Text</button>
-        <button class="btn btn-primary btn-sm" id="addSessionTopBtnMobile" type="button">+ Add</button>
+        <button class="btn btn-sm" id="toggleFilterBtnMobile" type="button">Filter</button>
+        <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtnMobile" type="button">&#8644; Text</button>
+        <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtnMobile" type="button">Share</button>
+        <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtnMobile" type="button">+ Add</button>
       </div>
 
-      <!-- Row 2: Compact View Switcher + Venue Filter Pills + Open/Full Legend + Install/Backup -->
+      <!-- Row 2 -->
       <div class="controls-row">
         <div class="toolbar-left">
           <div class="segmented" role="tablist" aria-label="Time range">
@@ -1598,27 +1177,21 @@
 
           <div class="legend-inline">
             <div class="legend-items">
-              <button class="legend-chip" data-venue-chip="bishan" type="button">
-                <span class="swatch bishan"></span>Bishan
-              </button>
-              <button class="legend-chip" data-venue-chip="thomson" type="button">
-                <span class="swatch thomson"></span>Thomson
-              </button>
-              <button class="legend-chip" data-venue-chip="other" type="button">
-                <span class="swatch other"></span>TBD
-              </button>
+              <button class="legend-chip" data-venue-chip="bishan" type="button"><span class="swatch bishan"></span>Bishan</button>
+              <button class="legend-chip" data-venue-chip="thomson" type="button"><span class="swatch thomson"></span>Thomson</button>
+              <button class="legend-chip" data-venue-chip="other" type="button"><span class="swatch other"></span>TBD</button>
               <span class="legend-sep">|</span>
               <span class="legend-status"><i class="dot-inline" style="background:var(--open-dot);"></i> Open</span>
               <span class="legend-status"><i class="dot-inline" style="background:var(--full-dot);"></i> Full</span>
             </div>
-            <button class="install-app-btn install-mobile-btn" id="openInstallLinkBtnMobile" type="button" title="Install App & Host Access">
+            <button class="install-app-btn install-mobile-btn" id="openInstallLinkBtnMobile" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
               <span>Install App</span>
             </button>
           </div>
         </div>
 
-        <button class="install-app-btn install-desktop-btn" id="openInstallLinkBtn" type="button" title="Install App & Host Access">
+        <button class="install-app-btn install-desktop-btn" id="openInstallLinkBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5M12 18h.01"/></svg>
           <span>Install App</span>
         </button>
@@ -1651,7 +1224,6 @@
       </div>
     </header>
 
-    <!-- Mon -> Sun Calendar Container -->
     <section class="calendar-card" id="calendarSection">
       <div class="calendar-scroll">
         <div class="calendar-inner" id="calendarInner">
@@ -1669,48 +1241,33 @@
       </div>
     </section>
 
-    <!-- Split View Selected Day Detail OR List View -->
     <section class="detail-panel" id="detailPanel"></section>
   </div>
 
-  <!-- MODAL 1: Slot Info & WhatsApp Confirmation (Editable only in Host Editor Mode) -->
+  <!-- MODAL 1: Slot Editor (Join & Admin roles only) -->
   <div class="modal-backdrop" id="slotModal" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
-        <h2 class="modal-title" id="slotModalTitle">Slot Info</h2>
+        <h2 class="modal-title" id="slotModalTitle">Update Slot</h2>
         <button class="modal-close-btn" data-close-modal="slotModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div style="font-size:15px; font-weight:700; color:var(--ink); margin-bottom:4px;" id="slotModalSub"></div>
-        <div style="font-size:14px; color:var(--muted); margin-bottom:13px;" id="slotModalStatus"></div>
-        <div class="slot-wa-notice" id="slotWaNotice" style="margin-bottom:0;">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
-          <div>
-            Kindly message <a class="slot-wa-link" id="slotWaLink" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">89175684</a> to confirm the slot.
-          </div>
-        </div>
-        <div id="slotEditorControls" style="display:none; margin-top:14px;">
-          <div class="field-group" style="margin-bottom:0;">
-            <label class="field-label" for="slotPlayerInput">Player Name (Editor Mode)</label>
-            <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear slot)" autocomplete="off" />
-          </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="slotPlayerInput" id="slotModalSub">Player Name</label>
+          <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear)" autocomplete="off" />
         </div>
       </div>
-      <div class="modal-foot" style="justify-content:space-between;">
-        <button class="btn btn-danger btn-sm" id="clearSlotBtn" type="button" style="display:none;">Clear Slot</button>
-        <div style="display:flex; gap:8px; margin-left:auto;">
-          <button class="btn btn-sm" data-close-modal="slotModal" type="button">Close</button>
-          <a class="wa-btn-inline" id="slotWaFootBtn" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
-            <span>WhatsApp 89175684</span>
-          </a>
-          <button class="btn btn-primary btn-sm" id="saveSlotBtn" type="button" style="display:none;">Save</button>
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm" id="clearSlotBtn" type="button">Clear Slot</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" data-close-modal="slotModal" type="button">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="saveSlotBtn" type="button">Save</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: Add / Edit Full Session -->
+  <!-- MODAL 2: Add / Edit Full Session (Admin only) -->
   <div class="modal-backdrop" id="sessionModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
@@ -1744,7 +1301,7 @@
         </div>
         <div class="field-group">
           <label class="field-label" for="sessPlayersText">Players (one per line, numbers optional)</label>
-          <textarea class="textarea-input" id="sessPlayersText" style="min-height:150px;" placeholder="1. Julian&#10;2. Yuan Song&#10;3."></textarea>
+          <textarea class="textarea-input" id="sessPlayersText" style="min-height:150px;" placeholder="1. Alex&#10;2. Sam&#10;3."></textarea>
         </div>
       </div>
       <div class="modal-foot">
@@ -1757,7 +1314,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: 2-Way Group Chat Text Sync (From Export Date Onwards) -->
+  <!-- MODAL 3: 2-Way Group Text Sync (Admin only) -->
   <div class="modal-backdrop" id="textSyncModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
@@ -1775,11 +1332,11 @@
           </div>
         </div>
         <div class="field-group" style="margin-bottom:6px;">
-          <label class="field-label" for="twoWayTextArea">WhatsApp / Telegram Schedule List (Copy out or Paste &amp; Sync back)</label>
-          <textarea class="textarea-input" id="twoWayTextArea" style="min-height:240px;"></textarea>
+          <label class="field-label" for="twoWayTextArea">WhatsApp / Telegram Schedule List</label>
+          <textarea class="textarea-input" id="twoWayTextArea" style="min-height:220px;"></textarea>
         </div>
-        <p style="margin:6px 0 0; font-size:13.5px; color:var(--muted);">
-          Editing or pasting sessions above and tapping <strong>Sync Text to Calendar</strong> updates matching date+time sessions and adds new ones without deleting earlier history.
+        <p style="margin:6px 0 0; font-size:13px; color:var(--muted);">
+          Updates matching date + start time sessions and adds new ones without deleting earlier history.
         </p>
       </div>
       <div class="modal-foot">
@@ -1792,96 +1349,62 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Cloud Auto-Sync & Automatic Update Check -->
+  <!-- MODAL 4: Admin Cloud Sync Settings (Admin only) -->
   <div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 class="modal-title">Cloud Sync &amp; Auto-Update</h2>
+        <h2 class="modal-title">Cloud Sync &amp; Updates</h2>
         <button class="modal-close-btn" data-close-modal="syncModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div class="field-group">
-          <label class="field-label" for="syncEndpointInput">Google Apps Script Web App URL (Optional shared DB)</label>
+        <div class="field-group admin-only" id="syncEndpointField">
+          <label class="field-label" for="syncEndpointInput">Google Apps Script Web App URL</label>
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-          <div style="font-size:13px; color:var(--muted); margin-top:4px;">
-            When set, edits automatically sync after 1.5s (with offline retry queue) and opening the app checks for remote changes. Even without a URL, the app checks <code>version.json</code> on GitHub Pages for app updates.
-          </div>
         </div>
-
-        <div class="field-group" style="display:flex; flex-direction:column; gap:10px;">
-          <label style="display:flex; align-items:center; gap:9px; font-weight:700; cursor:pointer;">
-            <input type="checkbox" id="autoSyncToggle" style="width:19px; height:19px;" checked />
-            Auto-sync 1.5s after editing slots or sessions
-          </label>
-          <label style="display:flex; align-items:center; gap:9px; font-weight:700; cursor:pointer;">
-            <input type="checkbox" id="autoCheckToggle" style="width:19px; height:19px;" checked />
-            Auto-check for updates on open &amp; tab focus
-          </label>
-        </div>
-
-        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-          <div style="font-size:13.5px; color:var(--muted);" id="syncHostSummary">Host / Editor Access is managed inside <strong>Install App</strong>.</div>
-          <button class="btn btn-sm" id="openHostFromSyncBtn" type="button">Open Host Access</button>
-        </div>
-
-        <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v14</span></div>
-          <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
+        <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v4</span></div>
+          <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
+          <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
       </div>
       <div class="modal-foot">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm" id="checkUpdateNowBtn" type="button">Check Update Now</button>
-          <button class="btn btn-soft btn-sm" id="pushSyncNowBtn" type="button">Push Now</button>
+          <button class="btn btn-sm" id="checkUpdateNowBtn" type="button">Refresh Now</button>
+          <button class="btn btn-soft btn-sm admin-only" id="pushSyncNowBtn" type="button">Push Now</button>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-sm" data-close-modal="syncModal" type="button">Close</button>
-          <button class="btn btn-primary btn-sm" id="saveSyncConfigBtn" type="button">Save Settings</button>
+          <button class="btn btn-primary btn-sm admin-only" id="saveSyncConfigBtn" type="button">Save URL</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 5: App Icon, Phone Install & Host Access -->
+  <!-- MODAL 5: App Icon & Phone Install -->
   <div class="modal-backdrop" id="iconModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 class="modal-title">App Icon, Install &amp; Host Access</h2>
+        <h2 class="modal-title">App Icon &amp; Install</h2>
         <button class="modal-close-btn" data-close-modal="iconModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
         <label class="field-label">Choose Home Screen Icon Theme</label>
         <div class="icon-theme-grid" id="iconThemeGrid">
-          <div class="theme-card active" data-theme="emerald">
-            <img id="prevEmerald" alt="Emerald Court" />
-            <span>Emerald Court</span>
-          </div>
-          <div class="theme-card" data-theme="royal">
-            <img id="prevRoyal" alt="Royal Stadium" />
-            <span>Royal Stadium</span>
-          </div>
-          <div class="theme-card" data-theme="gold">
-            <img id="prevGold" alt="Midnight Gold" />
-            <span>Midnight Gold</span>
-          </div>
+          <div class="theme-card active" data-theme="emerald"><img id="prevEmerald" alt="Emerald Court" /><span>Emerald Court</span></div>
+          <div class="theme-card" data-theme="royal"><img id="prevRoyal" alt="Royal Stadium" /><span>Royal Stadium</span></div>
+          <div class="theme-card" data-theme="gold"><img id="prevGold" alt="Midnight Gold" /><span>Midnight Gold</span></div>
         </div>
 
         <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:11px; padding:11px 13px; font-size:14px; margin-bottom:14px;">
           <strong>Install on Phone:</strong><br />
-          &bull; <strong>iPhone (Safari):</strong> Open your GitHub Pages link in Safari &rarr; tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.<br />
+          &bull; <strong>iPhone (Safari):</strong> Open your invite link in Safari &rarr; tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.<br />
           &bull; <strong>Android (Chrome):</strong> Tap menu (<strong>&#8942;</strong>) &rarr; <strong>Add to Home screen / Install app</strong>.
         </div>
 
-        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:12px 13px; margin-bottom:0;">
-          <label class="field-label" for="editorEmailInput">Host / Editor Access</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input class="text-input" id="editorEmailInput" type="email" placeholder="Enter authorized email" autocomplete="email" style="flex:1 1 200px; min-height:42px;" />
-            <button class="btn btn-primary btn-sm" id="unlockEditorBtn" type="button">Unlock</button>
-            <button class="btn btn-sm" id="lockEditorBtn" type="button" style="display:none;">Lock</button>
-          </div>
-          <div id="editorModeStatus" style="font-size:13.5px; color:var(--muted); margin-top:7px;">Read-only mode (regular players confirm via WhatsApp).</div>
-          <div style="font-size:12px; color:var(--subtle); margin-top:4px;">Note: Client-side email check on GitHub Pages prevents accidental edits; pair with Google Apps Script auth for server-side verification.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:10px 12px;">
+          <div style="font-size:13.5px; color:var(--muted);">Switch invite link or sign out on this device.</div>
+          <button class="btn btn-danger btn-sm" id="signOutBtn" type="button">Sign Out</button>
         </div>
       </div>
       <div class="modal-foot">
@@ -1911,144 +1434,106 @@
     </div>
   </div>
 
+  <!-- MODAL 7: Admin Share & Access Manager -->
+  <div class="modal-backdrop" id="shareAccessModal" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h2 class="modal-title">Share &amp; Access</h2>
+        <button class="modal-close-btn" data-close-modal="shareAccessModal" type="button">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="create-token-box">
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="newTokenLabel">Name / Note</label>
+              <input class="text-input" id="newTokenLabel" type="text" placeholder="e.g. Julian, Guest - Dec 24" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="newTokenRole">Permission</label>
+              <select class="select-input" id="newTokenRole" style="width:100%; min-height:44px;">
+                <option value="view">View Only</option>
+                <option value="join">Can Join Slots</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Duration</label>
+            <div class="duration-pills" id="durationPills">
+              <button class="dur-pill" type="button" data-dur="1d">1 Day</button>
+              <button class="dur-pill active" type="button" data-dur="7d">1 Week</button>
+              <button class="dur-pill" type="button" data-dur="1m">1 Month</button>
+              <button class="dur-pill" type="button" data-dur="3m">3 Months</button>
+              <button class="dur-pill" type="button" data-dur="6m">6 Months</button>
+              <button class="dur-pill" type="button" data-dur="never">No Expiry</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="createTokenBtn" type="button" style="width:100%;">Generate &amp; Copy Link</button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:15.5px; font-weight:800;">Active &amp; Past Links</h3>
+          <button class="btn btn-xs" id="refreshTokensBtn" type="button">Refresh</button>
+        </div>
+        <div class="token-list" id="tokenListContainer">
+          <div style="color:var(--muted); font-size:14px;">Loading links...</div>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn-primary btn-sm" data-close-modal="shareAccessModal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v14';
+      const APP_VERSION = '2026.12.22-v4';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjT2WsmnmqfnGL5DEOz6WYj_tCp_mB3MTQRAFOycsSrdFZ3ph-s9eII7bbJ58SFKY/exec';
-      const OLD_BROKEN_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec';
-      const ALLOWED_EDITORS = [
-        'vuthanh2kbka@gmail.com',
-        'vudongthanh04210@gmail.com',
-        'vuthanhrbai@gmail.com'
-      ];
-      const EDITOR_EMAIL_KEY = 'badminton_schedule_editor_email_v1';
-      const HOST_WHATSAPP_DISPLAY = '89175684';
-      const HOST_WHATSAPP_INTL = '6589175684';
+      const DEFAULT_HOST_WHATSAPP = '6589175684';
+
+      const TOKEN_STORAGE_KEY = 'badminton_schedule_token_v4';
+      const CACHE_STORAGE_KEY = 'badminton_schedule_cache_v4';
+      const PENDING_STORAGE_KEY = 'badminton_schedule_pending_v4';
+      const CONFIG_STORAGE_KEY = 'badminton_schedule_config_v4';
+
       const WA_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>';
 
-      function buildWhatsAppUrl(sess, slotIdx = null) {
-        if (!sess) {
-          return `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent('Hi, I want to join the badminton game!')}`;
-        }
-        const d = parseYMD(sess.date);
-        const dateStr = `${DAYS_LONG[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
-        const timeStr = format12hRange(sess.start, sess.end);
-        const slotPart = slotIdx !== null ? ` (Slot #${slotIdx + 1})` : '';
-        const msg = `Hi, I want to join the badminton game on ${dateStr} at ${timeStr}, ${sess.venue}${slotPart}.`;
-        return `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent(msg)}`;
-      }
-      const STORAGE_KEY = 'badminton_schedule_data_v2';
-      const CONFIG_KEY = 'badminton_schedule_config_v2';
-      const PENDING_KEY = 'badminton_schedule_pending_sync_v2';
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const DURATION_LABELS = {
+        '1d': '1 Day',
+        '7d': '1 Week',
+        '1m': '1 Month',
+        '3m': '3 Months',
+        '6m': '6 Months',
+        'never': 'No Expiry'
+      };
 
-      const INITIAL_SESSIONS = [
-        {
-          id: '2026-12-20-1800',
-          date: '2026-12-20',
-          start: '18:00',
-          end: '20:00',
-          venue: 'Bishan CC Court 1 and Court 2',
-          maxSlots: 12,
-          players: ['See+2', 'Julian', 'Yuan Song', 'Edmund', 'Sachin', 'Jay', 'Hans', 'Ming', 'Angel', 'See', 'See +1', 'See+3']
-        },
-        {
-          id: '2026-12-21-1830',
-          date: '2026-12-21',
-          start: '18:30',
-          end: '20:30',
-          venue: 'Thomson CC Court 2',
-          maxSlots: 6,
-          players: ['Kai/Julian', 'Nicky TS', 'Yuan Song', 'Zhao Wei', 'Jay', '']
-        },
-        {
-          id: '2026-12-22-1930',
-          date: '2026-12-22',
-          start: '19:30',
-          end: '21:30',
-          venue: 'Thomson CC Court 1',
-          maxSlots: 6,
-          players: ['SC', 'Louisa', 'Angel', 'Nicky TS', 'Yuan Song', 'Angel +1']
-        },
-        {
-          id: '2026-12-24-1930',
-          date: '2026-12-24',
-          start: '19:30',
-          end: '21:30',
-          venue: 'Thomson CC Court 2',
-          maxSlots: 6,
-          players: ['Ashley (F)', 'Wenkai', 'Julian', 'Andrian', 'Shu Hui (F)', '']
-        },
-        {
-          id: '2026-12-27-1630',
-          date: '2026-12-27',
-          start: '16:30',
-          end: '18:30',
-          venue: 'Court 1',
-          maxSlots: 6,
-          players: ['Julian', '', '', '', '', '']
-        },
-        {
-          id: '2026-12-27-1830',
-          date: '2026-12-27',
-          start: '18:30',
-          end: '20:30',
-          venue: 'Court 1',
-          maxSlots: 6,
-          players: ['Julian', '', '', '', '', '']
-        },
-        {
-          id: '2026-12-28-1830',
-          date: '2026-12-28',
-          start: '18:30',
-          end: '20:30',
-          venue: 'Court 1',
-          maxSlots: 6,
-          players: ['Julian', '', '', '', '', '']
-        },
-        {
-          id: '2026-12-31-1530',
-          date: '2026-12-31',
-          start: '15:30',
-          end: '17:30',
-          venue: 'Court 1',
-          maxSlots: 6,
-          players: ['Julian', '', '', '', '', '']
-        }
-      ];
-
-      // Helpers for dates
       function pad2(n) { return String(n).padStart(2, '0'); }
-      function toYMD(d) {
-        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-      }
+      function toYMD(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
       function parseYMD(str) {
         const [y, m, d] = str.split('-').map(Number);
         return new Date(y, m - 1, d);
       }
-      function addDays(d, n) {
-        const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-        return copy;
-      }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
       function startOfMondayWeek(d) {
         const day = d.getDay();
         const diff = day === 0 ? -6 : 1 - day;
         return addDays(d, diff);
       }
-      function getTodayYMD() {
-        return toYMD(new Date());
-      }
+      function getTodayYMD() { return toYMD(new Date()); }
 
-      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-      // State
       const defaultToday = getTodayYMD();
       let state = {
+        accessToken: '',
+        role: null, // 'admin' | 'join' | 'view'
+        memberLabel: '',
+        expiresAt: null,
+        hostWhatsapp: DEFAULT_HOST_WHATSAPP,
         sessions: [],
-        updatedAt: '2026-12-21T00:00:00.000Z',
+        updatedAt: null,
         selectedDate: defaultToday,
         anchorDate: defaultToday,
         period: window.innerWidth >= 920 ? 'month' : '2w',
@@ -2058,48 +1543,136 @@
         slotFilter: 'all',
         editingSlot: null,
         editingSessionId: null,
+        newTokenDuration: '7d',
+        tokens: [],
         pendingRemotePayload: null,
         pendingAppReload: false
       };
 
       let config = {
         endpointUrl: DEFAULT_SYNC_ENDPOINT,
-        autoSync: true,
-        autoCheck: true,
-        iconTheme: 'emerald',
-        editorEmail: '',
-        lastKnownAppVersion: APP_VERSION
+        iconTheme: 'emerald'
       };
 
-      function isEditorMode() {
-        const email = (config.editorEmail || '').trim().toLowerCase();
-        return email !== '' && ALLOWED_EDITORS.includes(email);
-      }
-
-      function updateEditorModeUi() {
-        const active = isEditorMode();
-        const statusEl = document.getElementById('editorModeStatus');
-        const inputEl = document.getElementById('editorEmailInput');
-        const lockBtn = document.getElementById('lockEditorBtn');
-        const unlockBtn = document.getElementById('unlockEditorBtn');
-        if (inputEl && !inputEl.value && config.editorEmail) {
-          inputEl.value = config.editorEmail;
-        }
-        if (statusEl) {
-          statusEl.textContent = active
-            ? `Editor active: ${config.editorEmail}`
-            : 'Read-only mode (regular players confirm via WhatsApp).';
-          statusEl.style.color = active ? '#15803d' : 'var(--muted)';
-          statusEl.style.fontWeight = active ? '700' : '400';
-        }
-        if (lockBtn) lockBtn.style.display = active ? 'inline-flex' : 'none';
-        if (unlockBtn) unlockBtn.style.display = active ? 'none' : 'inline-flex';
-        if (!config.endpointUrl) {
-          setSyncPill(active ? 'synced' : 'local', active ? 'Editor mode' : 'Local saved');
-        }
-      }
-
       let syncDebounceTimer = null;
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+          if (raw) config = { ...config, ...JSON.parse(raw) };
+        } catch (_) {}
+        if (!config.endpointUrl) config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
+      }
+
+      function saveConfig() {
+        try { localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+      }
+
+      function extractTokenFromInput(val) {
+        const trimmed = String(val || '').trim();
+        if (!trimmed) return '';
+        try {
+          const u = new URL(trimmed);
+          const k = u.searchParams.get('k');
+          if (k) return k.trim();
+        } catch (_) {}
+        const match = trimmed.match(/[?&]k=([^&#]+)/);
+        if (match) return decodeURIComponent(match[1]).trim();
+        return trimmed;
+      }
+
+      function getInitialToken() {
+        const params = new URLSearchParams(window.location.search);
+        const urlToken = (params.get('k') || '').trim();
+        if (urlToken) {
+          try { localStorage.setItem(TOKEN_STORAGE_KEY, urlToken); } catch (_) {}
+          try {
+            params.delete('k');
+            const qs = params.toString();
+            const cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+            window.history.replaceState({}, '', cleanUrl);
+          } catch (_) {}
+          return urlToken;
+        }
+        try { return (localStorage.getItem(TOKEN_STORAGE_KEY) || '').trim(); } catch (_) { return ''; }
+      }
+
+      function wipeLocalScheduleCache() {
+        try { localStorage.removeItem(CACHE_STORAGE_KEY); } catch (_) {}
+        try { localStorage.removeItem(PENDING_STORAGE_KEY); } catch (_) {}
+        state.sessions = [];
+        state.updatedAt = null;
+      }
+
+      function showLockScreen(reason, hostWa) {
+        if (hostWa) state.hostWhatsapp = String(hostWa).replace(/[^\d]/g, '') || DEFAULT_HOST_WHATSAPP;
+        wipeLocalScheduleCache();
+        document.getElementById('loadingScreen').classList.remove('show');
+        document.getElementById('appShell').classList.remove('show');
+
+        const pill = document.getElementById('lockReasonPill');
+        const map = {
+          missing: 'Invite Link Required',
+          invalid: 'Invalid Link',
+          expired: 'Link Expired',
+          revoked: 'Access Revoked',
+          server_error: 'Connection Error'
+        };
+        pill.textContent = map[reason] || 'Access Unavailable';
+
+        const waMsg = 'Hi! My Badminton Schedule link has expired or is no longer active. Could you please send me a new invite link? Thanks!';
+        document.getElementById('lockWhatsappBtn').href =
+          `https://wa.me/${state.hostWhatsapp}?text=${encodeURIComponent(waMsg)}`;
+        document.getElementById('lockScreen').classList.add('show');
+      }
+
+      function showAppShell() {
+        document.getElementById('loadingScreen').classList.remove('show');
+        document.getElementById('lockScreen').classList.remove('show');
+        document.getElementById('appShell').classList.add('show');
+        applyRoleUi();
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return 'No Expiry';
+        const d = new Date(iso);
+        if (isNaN(d)) return '-';
+        return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      function formatDateTimeShort(iso) {
+        if (!iso) return 'Never';
+        const d = new Date(iso);
+        if (isNaN(d)) return '-';
+        return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      function applyRoleUi() {
+        const isAdmin = state.role === 'admin';
+        const isJoin = state.role === 'join';
+        document.querySelectorAll('.admin-only').forEach(el => {
+          el.style.display = isAdmin ? '' : 'none';
+        });
+
+        const badge = document.getElementById('roleBadge');
+        if (isAdmin) {
+          badge.className = 'role-pill admin';
+          badge.textContent = 'Host (Admin)';
+        } else if (isJoin) {
+          badge.className = 'role-pill join';
+          badge.textContent = state.expiresAt
+            ? `Can Join · Exp ${formatShortDate(state.expiresAt)}`
+            : 'Can Join · No Expiry';
+        } else {
+          badge.className = 'role-pill view';
+          badge.textContent = state.expiresAt
+            ? `View Only · Exp ${formatShortDate(state.expiresAt)}`
+            : 'View Only · No Expiry';
+        }
+
+        const syncPill = document.getElementById('openSyncModalBtn');
+        syncPill.classList.toggle('readonly-pill', !isAdmin && !isJoin);
+      }
 
       function normalizeSession(s) {
         const max = Math.max(1, Number(s.maxSlots) || (Array.isArray(s.players) ? s.players.length : 6) || 6);
@@ -2116,52 +1689,20 @@
         };
       }
 
-      function loadStorage() {
-        try {
-          const rawCfg = localStorage.getItem(CONFIG_KEY);
-          if (rawCfg) config = { ...config, ...JSON.parse(rawCfg) };
-        } catch (_) {}
-        if (!config.endpointUrl || config.endpointUrl === OLD_BROKEN_SYNC_ENDPOINT) {
-          config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
-          saveConfig();
-        }
-        try {
-          const savedEmail = (localStorage.getItem(EDITOR_EMAIL_KEY) || '').trim().toLowerCase();
-          if (ALLOWED_EDITORS.includes(savedEmail)) config.editorEmail = savedEmail;
-        } catch (_) {}
-
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.sessions) && parsed.sessions.length) {
-              state.sessions = parsed.sessions.map(normalizeSession);
-              state.updatedAt = parsed.updatedAt || state.updatedAt;
-              return;
-            }
-          }
-        } catch (_) {}
-        state.sessions = INITIAL_SESSIONS.map(normalizeSession);
-      }
-
-      function saveLocal(markEdited = true) {
-        if (markEdited) {
-          state.updatedAt = new Date().toISOString();
-        }
+      function saveLocalCache(markEdited = true) {
+        if (markEdited) state.updatedAt = new Date().toISOString();
         state.sessions.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          version: APP_VERSION,
-          updatedAt: state.updatedAt,
-          sessions: state.sessions
-        }));
+        try {
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+            version: APP_VERSION,
+            updatedAt: state.updatedAt,
+            sessions: state.sessions
+          }));
+        } catch (_) {}
         updateSyncInfoLabels();
-        if (markEdited) {
+        if (markEdited && (state.role === 'admin' || state.role === 'join')) {
           scheduleAutoSync();
         }
-      }
-
-      function saveConfig() {
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
       }
 
       function showToast(msg) {
@@ -2169,7 +1710,25 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function setSyncPill(stateName, label) {
+        const pill = document.getElementById('openSyncModalBtn');
+        pill.dataset.state = stateName;
+        document.getElementById('syncStatusText').textContent = label;
+      }
+
+      function updateSyncInfoLabels() {
+        document.getElementById('infoAppVersion').textContent = APP_VERSION;
+        document.getElementById('infoRoleLabel').textContent = state.memberLabel
+          ? `${state.memberLabel} (${state.role || '-'})`
+          : '-';
+        const dt = state.updatedAt ? new Date(state.updatedAt) : null;
+        document.getElementById('infoLocalUpdated').textContent = dt && !isNaN(dt) ? dt.toLocaleString() : '-';
+        document.getElementById('infoQueueState').textContent = localStorage.getItem(PENDING_STORAGE_KEY)
+          ? 'Queued (waiting to sync)'
+          : 'None';
       }
 
       function classifyVenue(venue) {
@@ -2212,68 +1771,29 @@
       function matchesSearchQuery(sess) {
         const q = state.search.trim().toLowerCase();
         if (!q) return false;
-        const hay = `${sess.venue} ${sess.start} ${sess.end} ${sess.players.join(' ')}`.toLowerCase();
-        return hay.includes(q);
-      }
-
-      function matchesFilters(sess) {
-        if (!matchesVenueAndStatus(sess)) return false;
-        const q = state.search.trim();
-        if (q && !matchesSearchQuery(sess)) return false;
-        return true;
-      }
-
-      function updateSearchSummary() {
-        const bar = document.getElementById('searchSummaryBar');
-        const clearBtn = document.getElementById('searchClearInlineBtn');
-        const q = state.search.trim();
-        if (clearBtn) clearBtn.classList.toggle('show', Boolean(q));
-        if (!bar) return;
-        if (!q) {
-          bar.classList.remove('show');
-          bar.innerHTML = '';
-          return;
-        }
-        const matched = state.sessions
-          .filter(s => matchesVenueAndStatus(s) && matchesSearchQuery(s))
-          .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-        if (!matched.length) {
-          bar.classList.add('show');
-          bar.innerHTML = `<span>No matching sessions found for <strong>"${escapeHtml(q)}"</strong>.</span>`;
-          return;
-        }
-        const uniqueDates = [...new Set(matched.map(s => s.date))];
-        const pills = uniqueDates.map(ymd => {
-          const d = parseYMD(ymd);
-          const count = matched.filter(s => s.date === ymd).length;
-          const label = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}${count > 1 ? ` (${count})` : ''}`;
-          return `<button class="search-date-pill" type="button" data-jump-date="${ymd}">${escapeHtml(label)}</button>`;
-        }).join('');
-        bar.classList.add('show');
-        bar.innerHTML = `<span><strong>"${escapeHtml(q)}"</strong>: ${uniqueDates.length} day${uniqueDates.length === 1 ? '' : 's'} (${matched.length} session${matched.length === 1 ? '' : 's'})</span>${pills}`;
+        return `${sess.venue} ${sess.start} ${sess.end} ${sess.players.join(' ')}`.toLowerCase().includes(q);
       }
 
       function format12hRange(start, end) {
-        function fmt(t, includeMeridiem) {
+        function fmt(t, includeMer) {
           const [hStr, mStr] = (t || '18:00').split(':');
-          let h = Number(hStr);
+          const h = Number(hStr);
           const mer = h >= 12 ? 'PM' : 'AM';
           const h12 = h % 12 || 12;
-          return includeMeridiem ? `${h12}:${mStr} ${mer}` : `${h12}:${mStr}`;
+          return includeMer ? `${h12}:${mStr} ${mer}` : `${h12}:${mStr}`;
         }
         const [sh] = (start || '18:00').split(':').map(Number);
         const [eh] = (end || '20:00').split(':').map(Number);
-        const sameMer = (sh >= 12) === (eh >= 12);
-        return sameMer ? `${fmt(start, false)} - ${fmt(end, true)}` : `${fmt(start, true)} - ${fmt(end, true)}`;
+        return (sh >= 12) === (eh >= 12)
+          ? `${fmt(start, false)} - ${fmt(end, true)}`
+          : `${fmt(start, true)} - ${fmt(end, true)}`;
       }
 
       function formatInviteTimeRange(start, end) {
         function fmtFull(t) {
           const [hStr, mStr] = (t || '18:00').split(':');
           const h = Number(hStr);
-          const mer = h >= 12 ? 'PM' : 'AM';
-          const h12 = h % 12 || 12;
-          return `${h12}:${mStr} ${mer}`;
+          return `${h % 12 || 12}:${mStr} ${h >= 12 ? 'PM' : 'AM'}`;
         }
         return `${fmtFull(start)} - ${fmtFull(end)}`;
       }
@@ -2291,14 +1811,12 @@
       function formatInviteText(sess) {
         const d = parseYMD(sess.date);
         const dateStr = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()].slice(0, 3)})`;
-        const timeStr = formatInviteTimeRange(sess.start, sess.end);
-        const venueStr = stripCourtFromVenue(sess.venue);
         return [
           'Looking for friendly badminton doubles players!',
           '',
           `Date: ${dateStr}`,
-          `Time: ${timeStr}`,
-          `Venue: ${venueStr}`,
+          `Time: ${formatInviteTimeRange(sess.start, sess.end)}`,
+          `Venue: ${stripCourtFromVenue(sess.venue)}`,
           'Level: HB to LI',
           '',
           'Max 6 pax, RSL Supreme provided.',
@@ -2306,18 +1824,10 @@
         ].join('\n');
       }
 
-      function openInviteModal(sessionId) {
-        const sess = state.sessions.find(s => s.id === sessionId);
-        if (!sess) return;
-        document.getElementById('inviteTextArea').value = formatInviteText(sess);
-        openModal('inviteModal');
-      }
-
       function formatSingleSessionText(sess) {
         const d = parseYMD(sess.date);
-        const headerDate = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()]})`;
         const lines = [
-          headerDate,
+          `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()]})`,
           sess.venue || 'Court 1',
           format12hRange(sess.start, sess.end)
         ];
@@ -2330,37 +1840,32 @@
       }
 
       function exportSessionsToText(fromYmd) {
-        const list = state.sessions
+        return state.sessions
           .filter(s => !fromYmd || s.date >= fromYmd)
-          .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-        return list.map(formatSingleSessionText).join('\n\n');
+          .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
+          .map(formatSingleSessionText)
+          .join('\n\n');
       }
 
-      // Parser for 2-way WhatsApp / Telegram text blocks
       function parseScheduleText(rawText) {
         const blocks = rawText.replace(/\r\n/g, '\n').trim().split(/\n\s*\n+/);
-        const parsedSessions = [];
+        const parsed = [];
         const monthMap = {
           jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
           may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
           sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
         };
-
         const refYear = parseYMD(state.anchorDate).getFullYear() || 2026;
-
         for (const block of blocks) {
           const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
           if (lines.length < 2) continue;
-
           let dateYmd = null;
           let start = '18:30';
           let end = '20:30';
-          let venueParts = [];
+          const venueParts = [];
           const players = [];
           let maxSlotSeen = 0;
-
           for (const line of lines) {
-            // Player line e.g. "1. Julian" or "6."
             const pMatch = line.match(/^(\d{1,2})\.\s*(.*)$/);
             if (pMatch) {
               const idx = Number(pMatch[1]);
@@ -2369,61 +1874,267 @@
               players[idx - 1] = pMatch[2].trim();
               continue;
             }
-
-            // Date line e.g. "20 Dec (Sunday)" or "27 Dec Sunday"
             if (!dateYmd) {
               const dMatch = line.match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?/);
               if (dMatch && monthMap[dMatch[2].toLowerCase()]) {
-                const day = Number(dMatch[1]);
-                const mon = monthMap[dMatch[2].toLowerCase()];
                 const yr = dMatch[3] ? Number(dMatch[3]) : refYear;
-                dateYmd = `${yr}-${pad2(mon)}-${pad2(day)}`;
+                dateYmd = `${yr}-${pad2(monthMap[dMatch[2].toLowerCase()])}-${pad2(Number(dMatch[1]))}`;
                 continue;
               }
             }
-
-            // Time line e.g. "6:00 - 8:00 PM", "4:30 - 630 PM Court 1", "330-530 PM court 1"
             const tMatch = line.match(/(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)?\s*[-–to]+\s*(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)\b(.*)$/i);
             if (tMatch) {
               let h1 = Number(tMatch[1]);
-              let m1 = Number(tMatch[2] || '0');
+              const m1 = Number(tMatch[2] || '0');
               const mer1 = (tMatch[3] || tMatch[6] || 'PM').toUpperCase();
               let h2 = Number(tMatch[4]);
-              let m2 = Number(tMatch[5] || '0');
+              const m2 = Number(tMatch[5] || '0');
               const mer2 = (tMatch[6] || 'PM').toUpperCase();
-
               if (mer2 === 'PM' && h2 < 12) h2 += 12;
               if (mer2 === 'AM' && h2 === 12) h2 = 0;
               if (mer1 === 'PM' && h1 < 12) h1 += 12;
               if (mer1 === 'AM' && h1 === 12) h1 = 0;
-
               start = `${pad2(h1)}:${pad2(m1)}`;
               end = `${pad2(h2)}:${pad2(m2)}`;
-              const trailingVenue = (tMatch[7] || '').trim();
-              if (trailingVenue) venueParts.push(trailingVenue);
+              const trailing = (tMatch[7] || '').trim();
+              if (trailing) venueParts.push(trailing);
               continue;
             }
-
             venueParts.push(line);
           }
-
           if (dateYmd) {
             const maxSlots = Math.max(maxSlotSeen, players.length, 6);
             while (players.length < maxSlots) players.push('');
-            parsedSessions.push(normalizeSession({
-              date: dateYmd,
-              start,
-              end,
-              venue: venueParts.join(' ') || 'Court 1',
-              maxSlots,
-              players
-            }));
+            parsed.push(normalizeSession({ date: dateYmd, start, end, venue: venueParts.join(' ') || 'Court 1', maxSlots, players }));
           }
         }
-        return parsedSessions;
+        return parsed;
       }
 
-      // Visible Date Range Calculation
+      // =========================================================================
+      // BACKEND AUTH, AUTO-SYNC & VERSION POLLING
+      // =========================================================================
+      async function apiPost(payload) {
+        const res = await fetch(config.endpointUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...payload, k: state.accessToken }),
+          cache: 'no-store'
+        });
+        return res.json();
+      }
+
+      async function verifyAccessAndLoad(silent = false) {
+        if (!state.accessToken) {
+          showLockScreen('missing', state.hostWhatsapp);
+          return false;
+        }
+        if (!config.endpointUrl) {
+          showLockScreen('server_error', state.hostWhatsapp);
+          return false;
+        }
+
+        // Check GitHub Pages app version in parallel
+        fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(v => {
+            if (v && v.version && v.version !== APP_VERSION) {
+              state.pendingAppReload = true;
+              showUpdateBanner(`A newer app version (${v.version}) is available.`);
+            }
+          })
+          .catch(() => {});
+
+        if (!navigator.onLine) {
+          if (state.role && state.sessions.length) {
+            setSyncPill('offline', 'Offline');
+            return true;
+          }
+          showLockScreen('server_error', state.hostWhatsapp);
+          return false;
+        }
+
+        try {
+          const sep = config.endpointUrl.includes('?') ? '&' : '?';
+          const url = `${config.endpointUrl}${sep}k=${encodeURIComponent(state.accessToken)}&t=${Date.now()}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          const data = await res.json();
+
+          if (!data || !data.ok) {
+            showLockScreen((data && data.reason) || 'invalid', data && data.hostWhatsapp);
+            return false;
+          }
+
+          state.role = data.role || 'view';
+          state.memberLabel = data.label || 'Guest';
+          state.expiresAt = data.expiresAt || null;
+          if (data.hostWhatsapp) state.hostWhatsapp = String(data.hostWhatsapp).replace(/[^\d]/g, '') || DEFAULT_HOST_WHATSAPP;
+
+          const sched = data.schedule || {};
+          const remoteSessions = Array.isArray(sched.sessions) ? sched.sessions : [];
+          const remoteTs = sched.updatedAt ? new Date(sched.updatedAt).getTime() : 0;
+          const localTs = state.updatedAt ? new Date(state.updatedAt).getTime() : 0;
+          const pendingRaw = localStorage.getItem(PENDING_STORAGE_KEY);
+
+          if (!silent || !pendingRaw || remoteTs >= localTs) {
+            state.sessions = remoteSessions.map(normalizeSession);
+            state.updatedAt = sched.updatedAt || new Date().toISOString();
+            saveLocalCache(false);
+          }
+
+          showAppShell();
+          renderAll();
+          updateSyncInfoLabels();
+          setSyncPill('synced', 'Synced');
+
+          if (pendingRaw && (state.role === 'admin' || state.role === 'join')) {
+            pushToCloud(false);
+          }
+          return true;
+        } catch (_) {
+          if (state.role && state.sessions.length) {
+            setSyncPill('offline', 'Offline');
+            return true;
+          }
+          showLockScreen('server_error', state.hostWhatsapp);
+          return false;
+        }
+      }
+
+      function scheduleAutoSync() {
+        if (state.role !== 'admin' && state.role !== 'join') return;
+        setSyncPill('saving', 'Saving...');
+        try {
+          localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify({
+            updatedAt: state.updatedAt,
+            sessions: state.sessions
+          }));
+        } catch (_) {}
+        updateSyncInfoLabels();
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => pushToCloud(false), 1500);
+      }
+
+      async function pushToCloud(manual = false) {
+        if (state.role !== 'admin' && state.role !== 'join') return;
+        if (!navigator.onLine) {
+          setSyncPill('offline', 'Queued offline');
+          if (manual) showToast('Offline — changes queued.');
+          return;
+        }
+        setSyncPill('saving', 'Syncing...');
+        try {
+          const data = await apiPost({
+            action: 'update_schedule',
+            version: APP_VERSION,
+            updatedAt: state.updatedAt,
+            sessions: state.sessions,
+            force: manual
+          });
+          if (data && data.reason && ['invalid', 'expired', 'revoked'].includes(data.reason)) {
+            showLockScreen(data.reason, data.hostWhatsapp);
+            return;
+          }
+          if (data && data.conflict && data.remote) {
+            state.pendingRemotePayload = data.remote;
+            showUpdateBanner('Newer schedule edits were found on the server. Tap Update Now to load them.');
+            setSyncPill('update', 'Conflict');
+            return;
+          }
+          if (!data || !data.ok) {
+            setSyncPill('offline', 'Sync error');
+            if (manual) showToast((data && data.error) || 'Sync failed.');
+            return;
+          }
+          try { localStorage.removeItem(PENDING_STORAGE_KEY); } catch (_) {}
+          updateSyncInfoLabels();
+          setSyncPill('synced', 'Synced');
+          if (manual) showToast('Schedule synced!');
+        } catch (_) {
+          setSyncPill('offline', 'Queued offline');
+          if (manual) showToast('Sync failed — saved in offline queue.');
+        }
+      }
+
+      function showUpdateBanner(text) {
+        document.getElementById('updateBannerText').textContent = text;
+        document.getElementById('updateBanner').classList.add('show');
+      }
+
+      // =========================================================================
+      // ADMIN SHARE & ACCESS MANAGER
+      // =========================================================================
+      function buildInviteLink(token) {
+        return `${window.location.origin}${window.location.pathname}?k=${encodeURIComponent(token)}`;
+      }
+
+      async function loadTokensList() {
+        const container = document.getElementById('tokenListContainer');
+        container.innerHTML = '<div style="color:var(--muted); font-size:14px;">Loading links...</div>';
+        try {
+          const data = await apiPost({ action: 'list_tokens' });
+          if (!data || !data.ok) {
+            container.innerHTML = `<div style="color:#b91c1c; font-size:14px;">${escapeHtml((data && data.error) || 'Could not load links.')}</div>`;
+            return;
+          }
+          state.tokens = Array.isArray(data.tokens) ? data.tokens : [];
+          renderTokensList();
+        } catch (_) {
+          container.innerHTML = '<div style="color:#b91c1c; font-size:14px;">Network error loading links.</div>';
+        }
+      }
+
+      function renderTokensList() {
+        const container = document.getElementById('tokenListContainer');
+        if (!state.tokens.length) {
+          container.innerHTML = '<div style="color:var(--muted); font-size:14px;">No invite links created yet. Use the form above to generate one!</div>';
+          return;
+        }
+        const now = Date.now();
+        container.innerHTML = state.tokens.map(t => {
+          const isRevoked = t.revoked === true;
+          const isExpired = !isRevoked && t.expiresAt && now > new Date(t.expiresAt).getTime();
+          const stClass = isRevoked ? 'revoked' : (isExpired ? 'expired' : 'active');
+          const stBadge = isRevoked
+            ? '<span class="tbadge st-kicked">Kicked</span>'
+            : (isExpired
+              ? `<span class="tbadge st-expired">Expired (${formatShortDate(t.expiresAt)})</span>`
+              : `<span class="tbadge st-active">Active · ${t.expiresAt ? 'Exp ' + formatShortDate(t.expiresAt) : 'No Expiry'}</span>`);
+          const roleBadge = t.role === 'join'
+            ? '<span class="tbadge role-join">Can Join</span>'
+            : '<span class="tbadge role-view">View Only</span>';
+          return `
+            <div class="token-row ${stClass}">
+              <div class="token-top">
+                <span class="token-label">${escapeHtml(t.label || 'Guest')}</span>
+                <div class="token-badges">${roleBadge}${stBadge}</div>
+              </div>
+              <div class="token-meta">
+                <span>Code: <code>${escapeHtml(t.token)}</code></span>
+                <span>Last opened: ${escapeHtml(formatDateTimeShort(t.lastUsedAt))}</span>
+              </div>
+              <div class="token-actions">
+                <button class="btn btn-xs" type="button" data-copy-token="${escapeHtml(t.token)}">Copy Link</button>
+                <select class="select-input" style="min-height:30px; font-size:12.5px; padding:0 6px;" data-extend-select="${escapeHtml(t.token)}">
+                  <option value="1d">+1 Day</option>
+                  <option value="7d" selected>+1 Week</option>
+                  <option value="1m">+1 Month</option>
+                  <option value="3m">+3 Months</option>
+                  <option value="6m">+6 Months</option>
+                  <option value="never">No Expiry</option>
+                </select>
+                <button class="btn btn-soft btn-xs" type="button" data-extend-token="${escapeHtml(t.token)}">Extend</button>
+                ${!isRevoked ? `<button class="btn btn-danger btn-xs" type="button" data-kick-token="${escapeHtml(t.token)}">Kick</button>` : ''}
+                ${(isRevoked || isExpired) ? `<button class="btn btn-xs" type="button" data-delete-token="${escapeHtml(t.token)}">Delete</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // CALENDAR RENDERING
+      // =========================================================================
       function getVisibleDays() {
         const anchor = parseYMD(state.anchorDate);
         if (state.period === 'month') {
@@ -2454,49 +2165,66 @@
           return `${MONTHS_SHORT[anchor.getMonth()]} ${anchor.getFullYear()}`;
         }
         const days = getVisibleDays();
-        const first = days[0].obj;
-        const last = days[days.length - 1].obj;
-        return `${first.getDate()} ${MONTHS_SHORT[first.getMonth()]} – ${last.getDate()} ${MONTHS_SHORT[last.getMonth()]}`;
+        return `${days[0].obj.getDate()} ${MONTHS_SHORT[days[0].obj.getMonth()]} – ${days[days.length - 1].obj.getDate()} ${MONTHS_SHORT[days[days.length - 1].obj.getMonth()]}`;
       }
 
-      // Rendering
-      function renderAll() {
-        // Sync buttons active states
-        document.querySelectorAll('[data-period]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.period === state.period);
-        });
-        const gridLabel = state.gridMode === 'split' ? 'Split' : 'Full Grid';
-        const gridDisplay = state.period === 'list' ? 'none' : 'inline-flex';
-        document.getElementById('toggleGridModeBtn').textContent = gridLabel;
-        document.getElementById('toggleGridModeBtn').style.display = gridDisplay;
-        document.getElementById('toggleGridModeBtnMobile').textContent = gridLabel;
-        document.getElementById('toggleGridModeBtnMobile').style.display = gridDisplay;
-        document.getElementById('rangeLabel').textContent = formatRangeLabel();
+      function updateSearchSummary() {
+        const bar = document.getElementById('searchSummaryBar');
+        const clearBtn = document.getElementById('searchClearInlineBtn');
+        const q = state.search.trim();
+        clearBtn.classList.toggle('show', Boolean(q));
+        if (!q) {
+          bar.classList.remove('show');
+          bar.innerHTML = '';
+          return;
+        }
+        const matched = state.sessions
+          .filter(s => matchesVenueAndStatus(s) && matchesSearchQuery(s))
+          .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+        if (!matched.length) {
+          bar.classList.add('show');
+          bar.innerHTML = `<span>No matching sessions found for <strong>"${escapeHtml(q)}"</strong>.</span>`;
+          return;
+        }
+        const uniqueDates = [...new Set(matched.map(s => s.date))];
+        const pills = uniqueDates.map(ymd => {
+          const d = parseYMD(ymd);
+          const cnt = matched.filter(s => s.date === ymd).length;
+          return `<button class="search-date-pill" type="button" data-jump-date="${ymd}">${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}${cnt > 1 ? ` (${cnt})` : ''}</button>`;
+        }).join('');
+        bar.classList.add('show');
+        bar.innerHTML = `<span><strong>"${escapeHtml(q)}"</strong>: ${uniqueDates.length} day${uniqueDates.length === 1 ? '' : 's'} (${matched.length} session${matched.length === 1 ? '' : 's'})</span>${pills}`;
+      }
 
-        document.querySelectorAll('[data-venue-chip]').forEach(chip => {
-          chip.classList.toggle('active', chip.dataset.venueChip === state.venueFilter);
-        });
+      function renderAll() {
+        document.querySelectorAll('[data-period]').forEach(b => b.classList.toggle('active', b.dataset.period === state.period));
+        const gridLabel = state.gridMode === 'split' ? 'Split' : 'Full Grid';
+        const gridDisp = state.period === 'list' ? 'none' : 'inline-flex';
+        document.getElementById('toggleGridModeBtn').textContent = gridLabel;
+        document.getElementById('toggleGridModeBtn').style.display = gridDisp;
+        document.getElementById('toggleGridModeBtnMobile').textContent = gridLabel;
+        document.getElementById('toggleGridModeBtnMobile').style.display = gridDisp;
+        document.getElementById('rangeLabel').textContent = formatRangeLabel();
+        document.querySelectorAll('[data-venue-chip]').forEach(c => c.classList.toggle('active', c.dataset.venueChip === state.venueFilter));
+
+        updateSearchSummary();
 
         const calSection = document.getElementById('calendarSection');
         if (state.period === 'list') {
           calSection.style.display = 'none';
-          updateSearchSummary();
           renderListView();
           return;
         }
-
         calSection.style.display = 'block';
-        const inner = document.getElementById('calendarInner');
-        inner.classList.toggle('full-grid-mode', state.gridMode === 'full');
+        document.getElementById('calendarInner').classList.toggle('full-grid-mode', state.gridMode === 'full');
 
         const days = getVisibleDays();
-        const daysGrid = document.getElementById('daysGrid');
         const todayYmd = getTodayYMD();
         const hasSearch = state.search.trim() !== '';
+        const qLow = state.search.trim().toLowerCase();
+        const canJoin = state.role === 'admin' || state.role === 'join';
+        const isAdmin = state.role === 'admin';
 
-        updateSearchSummary();
-
-        // Group sessions by date (keep ALL venue/status-matching sessions visible during search so we highlight instead of hide)
         const byDate = {};
         for (const s of state.sessions) {
           if (!matchesVenueAndStatus(s)) continue;
@@ -2504,7 +2232,6 @@
           byDate[s.date].push(s);
         }
 
-        // Detect completely empty weeks in Month view (BOTH Split and Full Grid) to collapse height
         const weekHasSessions = {};
         for (let w = 0; w < days.length / 7; w++) {
           let any = false;
@@ -2519,28 +2246,19 @@
         days.forEach((d, idx) => {
           const weekIdx = Math.floor(idx / 7);
           const list = byDate[d.date] || [];
-          const isToday = d.date === todayYmd;
-          const isSelected = state.gridMode === 'split' && d.date === state.selectedDate;
-          const hasSearchHit = hasSearch && list.some(s => matchesSearchQuery(s));
-
+          const hasHit = hasSearch && list.some(s => matchesSearchQuery(s));
           const classes = ['day-cell'];
           if (d.outside) classes.push('outside-month');
-          if (isToday) classes.push('is-today');
-          if (isSelected) classes.push('selected');
-          if (hasSearchHit) classes.push('search-hit');
+          if (d.date === todayYmd) classes.push('is-today');
+          if (state.gridMode === 'split' && d.date === state.selectedDate) classes.push('selected');
+          if (hasHit) classes.push('search-hit');
           else if (hasSearch) classes.push('search-dim');
-          if (state.period === 'month' && !weekHasSessions[weekIdx]) {
-            classes.push('empty-week');
-          } else if (state.gridMode === 'full') {
-            classes.push('full-cell');
-          } else if (state.period === '2w') {
-            classes.push('view-2w');
-          } else if (state.period === '1w') {
-            classes.push('view-1w');
-          }
+          if (state.period === 'month' && !weekHasSessions[weekIdx]) classes.push('empty-week');
+          else if (state.gridMode === 'full') classes.push('full-cell');
+          else if (state.period === '2w') classes.push('view-2w');
+          else if (state.period === '1w') classes.push('view-1w');
 
           const showMonthTag = d.obj.getDate() === 1 ? `<span class="month-tag">${MONTHS_SHORT[d.obj.getMonth()]}</span>` : '';
-
           let bodyHtml = '';
           if (state.gridMode === 'split') {
             for (const sess of list) {
@@ -2548,89 +2266,63 @@
               const filled = filledCount(sess);
               const isFull = filled >= sess.maxSlots;
               const sessHit = hasSearch && matchesSearchQuery(sess);
-              const chipSearchCls = hasSearch ? (sessHit ? 'search-chip-hit' : 'search-item-dim') : '';
+              const chipSearch = hasSearch ? (sessHit ? 'search-chip-hit' : 'search-item-dim') : '';
               let extraNames = '';
               if (state.period === '1w') {
                 const nonEmpty = sess.players.filter(Boolean).slice(0, 4);
-                if (nonEmpty.length) {
-                  extraNames = `<div class="mini-names">${nonEmpty.map(n => `<span>${highlightText(n)}</span>`).join('')}</div>`;
-                }
+                if (nonEmpty.length) extraNames = `<div class="mini-names">${nonEmpty.map(n => `<span>${highlightText(n)}</span>`).join('')}</div>`;
               }
               bodyHtml += `
-                <div class="chip-type-a ${vClass} ${chipSearchCls}">
+                <div class="chip-type-a ${vClass} ${chipSearch}">
                   <div class="chip-time">${escapeHtml(sess.start)}</div>
-                  <div class="chip-slots">
-                    <span class="status-dot ${isFull ? 'full' : 'open'}"></span>
-                    <span>${filled}/${sess.maxSlots}</span>
-                  </div>
+                  <div class="chip-slots"><span class="status-dot ${isFull ? 'full' : 'open'}"></span><span>${filled}/${sess.maxSlots}</span></div>
                   ${extraNames}
                 </div>
               `;
             }
           } else {
-            const qLow = state.search.trim().toLowerCase();
             for (const sess of list) {
               const vClass = `venue-${classifyVenue(sess.venue)}`;
               const filled = filledCount(sess);
               const openCount = Math.max(0, sess.maxSlots - filled);
               const isFull = openCount === 0;
-              const badgeText = isFull ? `Full ${filled}/${sess.maxSlots}` : `${openCount} open`;
-              const twoColClass = sess.maxSlots > 6 ? 'two-col' : '';
               const sessHit = hasSearch && matchesSearchQuery(sess);
-              const cardSearchCls = hasSearch ? (sessHit ? 'search-card-hit' : 'search-item-dim') : '';
+              const cardSearch = hasSearch ? (sessHit ? 'search-card-hit' : 'search-item-dim') : '';
               const slotChips = [];
               for (let i = 0; i < sess.maxSlots; i++) {
                 const p = (sess.players[i] || '').trim();
                 const nameHit = qLow && p.toLowerCase().includes(qLow);
+                const attr = canJoin ? `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"` : '';
+                const clickCls = canJoin ? 'clickable' : '';
                 if (p) {
-                  slotChips.push(`
-                    <button class="full-slot-chip ${nameHit ? 'slot-search-hit' : ''}" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}" title="Tap to view slot #${i + 1}">
-                      <span class="full-slot-idx">${i + 1}.</span>
-                      <span class="full-slot-name">${highlightText(p)}</span>
-                    </button>
-                  `);
+                  slotChips.push(`<div class="full-slot-chip ${clickCls} ${nameHit ? 'slot-search-hit' : ''}" ${attr}><span class="full-slot-idx">${i + 1}.</span><span class="full-slot-name">${highlightText(p)}</span></div>`);
                 } else {
-                  slotChips.push(`
-                    <button class="full-slot-chip empty-slot" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}" title="Tap to join slot #${i + 1}">
-                      <span class="full-slot-idx">${i + 1}.</span>
-                      <span class="full-slot-name">+ Join</span>
-                    </button>
-                  `);
+                  slotChips.push(`<div class="full-slot-chip empty-slot ${clickCls}" ${attr}><span class="full-slot-idx">${i + 1}.</span><span class="full-slot-name">${canJoin ? '+ Join' : 'Open'}</span></div>`);
                 }
               }
               bodyHtml += `
-                <div class="full-session-card ${vClass} ${cardSearchCls}">
+                <div class="full-session-card ${vClass} ${cardSearch}">
                   <div class="full-card-head-strip">
                     <span class="full-card-time">${escapeHtml(sess.start)}–${escapeHtml(sess.end)}</span>
-                    <div style="display:flex; gap:3px; flex-shrink:0;">
-                      <button class="full-card-edit-btn" type="button" data-invite-session="${escapeHtml(sess.id)}" title="Generate invite post">Invite</button>
-                      <button class="full-card-edit-btn" type="button" data-edit-session="${escapeHtml(sess.id)}" title="Edit session details">Edit</button>
+                    <div style="display:flex; gap:3px;">
+                      <button class="full-card-edit-btn" type="button" data-invite-session="${escapeHtml(sess.id)}">Invite</button>
+                      ${isAdmin ? `<button class="full-card-edit-btn" type="button" data-edit-session="${escapeHtml(sess.id)}">Edit</button>` : ''}
                     </div>
                   </div>
                   <div class="full-card-body">
                     <div class="full-card-meta-row">
                       <div class="full-card-venue">${highlightText(sess.venue)}</div>
-                      <span class="full-status-pill ${isFull ? 'full' : 'open'}">${badgeText}</span>
+                      <span class="full-status-pill ${isFull ? 'full' : 'open'}">${isFull ? `Full ${filled}/${sess.maxSlots}` : `${openCount} open`}</span>
                     </div>
-                    <div class="full-slots-grid ${twoColClass}">${slotChips.join('')}</div>
+                    <div class="full-slots-grid ${sess.maxSlots > 6 ? 'two-col' : ''}">${slotChips.join('')}</div>
                   </div>
                 </div>
               `;
             }
           }
-
-          html += `
-            <div class="${classes.join(' ')}" data-day="${d.date}">
-              <div class="day-num-row">
-                <span class="day-num">${d.obj.getDate()}</span>
-                ${showMonthTag}
-              </div>
-              ${bodyHtml}
-            </div>
-          `;
+          html += `<div class="${classes.join(' ')}" data-day="${d.date}"><div class="day-num-row"><span class="day-num">${d.obj.getDate()}</span>${showMonthTag}</div>${bodyHtml}</div>`;
         });
-
-        daysGrid.innerHTML = html;
+        document.getElementById('daysGrid').innerHTML = html;
 
         const detailPanel = document.getElementById('detailPanel');
         if (state.gridMode === 'split') {
@@ -2646,29 +2338,25 @@
         const filled = filledCount(sess);
         const openCount = Math.max(0, sess.maxSlots - filled);
         const isFull = openCount === 0;
+        const canJoin = state.role === 'admin' || state.role === 'join';
+        const isAdmin = state.role === 'admin';
+        const qLow = state.search.trim().toLowerCase();
 
         let slotsHtml = '';
-        const qLow = state.search.trim().toLowerCase();
         for (let i = 0; i < sess.maxSlots; i++) {
           const name = (sess.players[i] || '').trim();
           const nameHit = qLow && name.toLowerCase().includes(qLow);
+          const attr = canJoin ? `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"` : '';
+          const clickCls = canJoin ? 'clickable' : '';
           if (name) {
-            slotsHtml += `
-              <button class="slot-row ${nameHit ? 'slot-search-hit' : ''}" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}">
-                <span class="slot-index">${i + 1}.</span>
-                <span class="slot-name">${highlightText(name)}</span>
-                ${isEditorMode() ? '<span class="slot-edit-hint">Edit</span>' : ''}
-              </button>
-            `;
+            slotsHtml += `<div class="slot-row ${clickCls} ${nameHit ? 'slot-search-hit' : ''}" ${attr}><span class="slot-index">${i + 1}.</span><span class="slot-name">${highlightText(name)}</span>${canJoin ? '<span class="slot-edit-hint">Edit</span>' : ''}</div>`;
           } else {
-            slotsHtml += `
-              <button class="slot-row empty-slot" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}">
-                <span class="slot-index">${i + 1}.</span>
-                <span class="slot-name">+ Join Slot</span>
-              </button>
-            `;
+            slotsHtml += `<div class="slot-row empty-slot ${clickCls}" ${attr}><span class="slot-index">${i + 1}.</span><span class="slot-name">${canJoin ? '+ Join Slot' : 'Open slot'}</span></div>`;
           }
         }
+
+        const waMsg = `Hi, I want to join the badminton game on ${parseYMD(sess.date).getDate()} ${MONTHS_SHORT[parseYMD(sess.date).getMonth()]} at ${format12hRange(sess.start, sess.end)}, ${stripCourtFromVenue(sess.venue)}.`;
+        const waUrl = `https://wa.me/${state.hostWhatsapp}?text=${encodeURIComponent(waMsg)}`;
 
         return `
           <div class="session-detail-card ${vClass}">
@@ -2677,18 +2365,14 @@
                 <div class="session-time-big">${escapeHtml(format12hRange(sess.start, sess.end))} (${escapeHtml(sess.start)}–${escapeHtml(sess.end)})</div>
                 <div class="session-venue-big">${highlightText(sess.venue)}</div>
               </div>
-              <span class="slot-pill ${isFull ? 'full' : 'open'}">
-                ${isFull ? `Full (${filled}/${sess.maxSlots})` : `${openCount} open (${filled}/${sess.maxSlots})`}
-              </span>
+              <span class="slot-pill ${isFull ? 'full' : 'open'}">${isFull ? `Full (${filled}/${sess.maxSlots})` : `${openCount} open (${filled}/${sess.maxSlots})`}</span>
             </div>
-
             <div class="players-grid">${slotsHtml}</div>
-
             <div class="session-actions">
-              <a class="wa-btn-inline" href="${escapeHtml(buildWhatsAppUrl(sess))}" target="_blank" rel="noopener noreferrer">${WA_ICON_SVG}<span>Join via WhatsApp</span></a>
+              <a class="wa-btn-inline" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${WA_ICON_SVG}<span>Message Host</span></a>
               <button class="btn btn-soft btn-sm" type="button" data-invite-session="${escapeHtml(sess.id)}">Invite Text</button>
               <button class="btn btn-sm" type="button" data-copy-session="${escapeHtml(sess.id)}">Copy Session</button>
-              <button class="btn btn-sm" type="button" data-edit-session="${escapeHtml(sess.id)}">Edit Session</button>
+              ${isAdmin ? `<button class="btn btn-sm" type="button" data-edit-session="${escapeHtml(sess.id)}">Edit Session</button>` : ''}
             </div>
           </div>
         `;
@@ -2697,26 +2381,18 @@
       function renderSelectedDayDetail() {
         const panel = document.getElementById('detailPanel');
         const d = parseYMD(state.selectedDate);
-        const isToday = state.selectedDate === getTodayYMD();
         const titleStr = `${DAYS_LONG[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
         const list = state.sessions.filter(s => s.date === state.selectedDate && matchesVenueAndStatus(s));
-
-        let content = `
+        let html = `
           <div class="detail-header">
-            <h2 class="detail-date-title">
-              <span>${escapeHtml(titleStr)}</span>
-              ${isToday ? '<span class="badge-today">Today</span>' : ''}
-            </h2>
-            <button class="btn btn-primary btn-sm" type="button" data-add-on-date="${state.selectedDate}">+ Add Session</button>
+            <h2 class="detail-date-title"><span>${escapeHtml(titleStr)}</span>${state.selectedDate === getTodayYMD() ? '<span class="badge-today">Today</span>' : ''}</h2>
+            ${state.role === 'admin' ? `<button class="btn btn-primary btn-sm" type="button" data-add-on-date="${state.selectedDate}">+ Add Session</button>` : ''}
           </div>
         `;
-
-        if (!list.length) {
-          content += `<div style="color:var(--muted); font-size:15px; padding:6px 2px;">No badminton sessions scheduled for this day. Tap <strong>+ Add Session</strong> to create one.</div>`;
-        } else {
-          content += list.map(renderSessionCardHtml).join('');
-        }
-        panel.innerHTML = content;
+        html += list.length
+          ? list.map(renderSessionCardHtml).join('')
+          : '<div style="color:var(--muted); font-size:15px; padding:6px 2px;">No badminton sessions scheduled for this day.</div>';
+        panel.innerHTML = html;
       }
 
       function renderListView() {
@@ -2724,781 +2400,63 @@
         panel.style.display = 'block';
         const anchor = parseYMD(state.anchorDate);
         const ymPrefix = `${anchor.getFullYear()}-${pad2(anchor.getMonth() + 1)}`;
-        const list = state.sessions.filter(s => (state.search.trim() ? true : s.date.startsWith(ymPrefix)) && matchesFilters(s));
-
+        const hasSearch = state.search.trim() !== '';
+        const list = state.sessions.filter(s => matchesVenueAndStatus(s) && (hasSearch ? matchesSearchQuery(s) : s.date.startsWith(ymPrefix)));
         if (!list.length) {
-          panel.innerHTML = `<div style="padding:14px; color:var(--muted);">No matching sessions in ${MONTHS_LONG[anchor.getMonth()]} ${anchor.getFullYear()}.</div>`;
+          panel.innerHTML = `<div style="padding:14px; color:var(--muted);">No matching sessions found.</div>`;
           return;
         }
-
         const grouped = {};
         for (const s of list) {
           if (!grouped[s.date]) grouped[s.date] = [];
           grouped[s.date].push(s);
         }
-
         let html = '<div class="list-view-wrap">';
         Object.keys(grouped).sort().forEach(ymd => {
           const d = parseYMD(ymd);
-          html += `<div><div class="list-day-heading">${DAYS_LONG[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}</div>`;
-          html += grouped[ymd].map(renderSessionCardHtml).join('');
-          html += '</div>';
+          html += `<div><div class="list-day-heading">${DAYS_LONG[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}</div>${grouped[ymd].map(renderSessionCardHtml).join('')}</div>`;
         });
-        html += '</div>';
-        panel.innerHTML = html;
+        panel.innerHTML = html + '</div>';
       }
 
-      // Modal Helpers (Robust on iPhone Safari)
-      function openModal(id) {
-        document.getElementById(id).classList.add('open');
-      }
-      function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
+      // Modals
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-      // Procedural High-Res Shuttlecock PWA Icon Generator
-      function generateAppIconDataUrl(themeName, size = 512) {
-        const themes = {
-          emerald: { bg1: '#059669', bg2: '#064e3b', accent: '#34d399', cork: '#fef3c7', band: '#ef4444' },
-          royal:   { bg1: '#2563eb', bg2: '#1e1b4b', accent: '#60a5fa', cork: '#f8fafc', band: '#f59e0b' },
-          gold:    { bg1: '#1e293b', bg2: '#090d16', accent: '#fbbf24', cork: '#fef08a', band: '#f59e0b' }
-        };
-        const t = themes[themeName] || themes.emerald;
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const ctx = c.getContext('2d');
-
-        // Rounded background gradient
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, t.bg1);
-        grad.addColorStop(1, t.bg2);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        // Court subtle lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.lineWidth = size * 0.018;
-        ctx.strokeRect(size * 0.08, size * 0.08, size * 0.84, size * 0.84);
-
-        // Draw tilted shuttlecock
-        ctx.save();
-        ctx.translate(size * 0.52, size * 0.54);
-        ctx.rotate(-Math.PI / 5.5);
-
-        // Feathers skirt
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(-size * 0.09, size * 0.08);
-        ctx.lineTo(-size * 0.22, -size * 0.28);
-        ctx.lineTo(size * 0.22, -size * 0.28);
-        ctx.lineTo(size * 0.09, size * 0.08);
-        ctx.closePath();
-        ctx.fill();
-
-        // Feather ribs
-        ctx.strokeStyle = t.bg2;
-        ctx.lineWidth = size * 0.016;
-        for (let f = -2; f <= 2; f++) {
-          ctx.beginPath();
-          ctx.moveTo(f * size * 0.032, size * 0.08);
-          ctx.lineTo(f * size * 0.082, -size * 0.27);
-          ctx.stroke();
-        }
-
-        // Red/Gold ribbon band
-        ctx.fillStyle = t.band;
-        ctx.fillRect(-size * 0.095, size * 0.07, size * 0.19, size * 0.04);
-
-        // Cork dome
-        ctx.fillStyle = t.cork;
-        ctx.beginPath();
-        ctx.arc(0, size * 0.12, size * 0.092, 0, Math.PI, false);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-        return c.toDataURL('image/png');
-      }
-
-      function applyAppIcons() {
-        const icon180 = generateAppIconDataUrl(config.iconTheme, 180);
-        const icon512 = generateAppIconDataUrl(config.iconTheme, 512);
-        document.getElementById('headerAppIcon').src = icon180;
-        document.getElementById('dynamicFavicon').href = icon180;
-        document.getElementById('dynamicAppleIcon').href = icon180;
-
-        document.getElementById('prevEmerald').src = generateAppIconDataUrl('emerald', 160);
-        document.getElementById('prevRoyal').src = generateAppIconDataUrl('royal', 160);
-        document.getElementById('prevGold').src = generateAppIconDataUrl('gold', 160);
-
-        document.querySelectorAll('.theme-card').forEach(card => {
-          card.classList.toggle('active', card.dataset.theme === config.iconTheme);
-        });
-
-        // Inject dynamic PWA manifest
-        const manifest = {
-          name: 'Badminton Schedule',
-          short_name: 'Badminton',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#f3f6f5',
-          theme_color: config.iconTheme === 'royal' ? '#2563eb' : (config.iconTheme === 'gold' ? '#1e293b' : '#059669'),
-          icons: [
-            { src: icon180, sizes: '180x180', type: 'image/png' },
-            { src: icon512, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        let link = document.getElementById('dynamicManifestLink');
-        if (!link) {
-          link = document.createElement('link');
-          link.id = 'dynamicManifestLink';
-          link.rel = 'manifest';
-          document.head.appendChild(link);
-        }
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        link.href = URL.createObjectURL(blob);
-      }
-
-      // =========================================================================
-      // AUTO-SYNC (Debounced + Offline Retry Queue) & AUTO-CHECK UPDATE ON OPEN
-      // =========================================================================
-      function setSyncPill(stateName, label) {
-        const pill = document.getElementById('openSyncModalBtn');
-        pill.dataset.state = stateName;
-        document.getElementById('syncStatusText').textContent = label;
-      }
-
-      function updateSyncInfoLabels() {
-        document.getElementById('infoAppVersion').textContent = APP_VERSION;
-        const dt = state.updatedAt ? new Date(state.updatedAt) : null;
-        document.getElementById('infoLocalUpdated').textContent = dt && !isNaN(dt) ? dt.toLocaleString() : '-';
-        const hasPending = Boolean(localStorage.getItem(PENDING_KEY));
-        document.getElementById('infoQueueState').textContent = hasPending ? 'Queued (waiting for network/endpoint)' : 'None';
-      }
-
-      function scheduleAutoSync() {
-        if (!config.endpointUrl) {
-          setSyncPill('local', 'Saved locally');
-          return;
-        }
-        if (!config.autoSync) {
-          setSyncPill('saving', 'Unsynced changes');
-          return;
-        }
-        setSyncPill('saving', 'Saving...');
-        localStorage.setItem(PENDING_KEY, JSON.stringify({
-          version: APP_VERSION,
-          updatedAt: state.updatedAt,
-          sessions: state.sessions
-        }));
-        updateSyncInfoLabels();
-
-        clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(() => {
-          pushToCloud(false);
-        }, 1500);
-      }
-
-      async function pushToCloud(manual = false) {
-        if (!config.endpointUrl) {
-          if (manual) showToast('Add an Apps Script URL first in Sync settings.');
-          return;
-        }
-        if (!navigator.onLine) {
-          setSyncPill('offline', 'Queued offline');
-          if (manual) showToast('Offline — changes queued automatically.');
-          return;
-        }
-
-        setSyncPill('saving', 'Syncing...');
-        const payload = {
-          version: APP_VERSION,
-          updatedAt: state.updatedAt,
-          sessions: state.sessions,
-          force: manual
-        };
-
-        try {
-          const res = await fetch(config.endpointUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
-            cache: 'no-store'
-          });
-          const data = await res.json();
-          if (data && data.conflict && data.remote) {
-            state.pendingRemotePayload = data.remote;
-            showUpdateBanner('Remote schedule has newer edits. Tap Update Now to load remote data.');
-            setSyncPill('update', 'Conflict: remote newer');
-            return;
-          }
-          localStorage.removeItem(PENDING_KEY);
-          updateSyncInfoLabels();
-          setSyncPill('synced', 'Synced');
-          if (manual) showToast('Synced to cloud!');
-        } catch (err) {
-          setSyncPill('offline', 'Queued offline');
-          if (manual) showToast('Sync failed — saved in offline retry queue.');
-        }
-      }
-
-      function showUpdateBanner(text) {
-        document.getElementById('updateBannerText').textContent = text;
-        document.getElementById('updateBanner').classList.add('show');
-      }
-
-      async function checkRemoteUpdates(manual = false) {
-        if (!navigator.onLine) {
-          if (manual) showToast('Currently offline.');
-          return;
-        }
-
-        let foundSomething = false;
-
-        // 1. Check version.json on GitHub Pages (detects newly deployed app code)
-        try {
-          const vRes = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (vRes.ok) {
-            const vJson = await vRes.json();
-            if (vJson && vJson.version && vJson.version !== APP_VERSION) {
-              state.pendingAppReload = true;
-              foundSomething = true;
-              showUpdateBanner(`New app version (${vJson.version}) deployed on GitHub Pages.`);
-              setSyncPill('update', 'Update available');
-            }
-          }
-        } catch (_) {}
-
-        // 2. If Apps Script Sync URL is configured, flush offline queue or pull newer schedule data
-        if (config.endpointUrl) {
-          const pendingRaw = localStorage.getItem(PENDING_KEY);
-          try {
-            const sep = config.endpointUrl.includes('?') ? '&' : '?';
-            const rRes = await fetch(`${config.endpointUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
-            if (rRes.ok) {
-              const remote = await rRes.json();
-              if (remote && Array.isArray(remote.sessions) && remote.sessions.length) {
-                const remoteTs = remote.updatedAt ? new Date(remote.updatedAt).getTime() : 0;
-                const localTs = state.updatedAt ? new Date(state.updatedAt).getTime() : 0;
-
-                if (remoteTs > localTs + 500) {
-                  foundSomething = true;
-                  if (pendingRaw) {
-                    // User also has local unsynced edits -> ask via banner instead of silent overwrite
-                    state.pendingRemotePayload = remote;
-                    showUpdateBanner('Newer schedule found in cloud (you also have local edits).');
-                    setSyncPill('update', 'Remote update');
-                  } else {
-                    // Safe automatic background refresh
-                    state.sessions = remote.sessions.map(normalizeSession);
-                    state.updatedAt = remote.updatedAt;
-                    saveLocal(false);
-                    renderAll();
-                    setSyncPill('synced', 'Synced');
-                    showToast('Schedule updated from cloud');
-                  }
-                } else if (pendingRaw) {
-                  pushToCloud(false);
-                } else {
-                  setSyncPill('synced', 'Synced');
-                }
-              }
-            }
-          } catch (_) {
-            if (manual) showToast('Could not reach Sync URL.');
-          }
-        }
-
-        if (manual && !foundSomething) {
-          showToast('Already up to date!');
-        }
-      }
-
-      // =========================================================================
-      // EVENT LISTENERS
-      // =========================================================================
-      function bindEvents() {
-        // Universal Modal Close Buttons + Backdrop Tap + Escape key
-        document.querySelectorAll('[data-close-modal]').forEach(btn => {
-          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-        });
-        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-          backdrop.addEventListener('click', e => {
-            if (e.target === backdrop) backdrop.classList.remove('open');
-          });
-        });
-        document.addEventListener('keydown', e => {
-          if (e.key === 'Escape') {
-            document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
-          }
-        });
-
-        // Update Banner Buttons
-        document.getElementById('applyUpdateBtn').addEventListener('click', () => {
-          if (state.pendingRemotePayload && Array.isArray(state.pendingRemotePayload.sessions)) {
-            state.sessions = state.pendingRemotePayload.sessions.map(normalizeSession);
-            state.updatedAt = state.pendingRemotePayload.updatedAt || new Date().toISOString();
-            localStorage.removeItem(PENDING_KEY);
-            state.pendingRemotePayload = null;
-            saveLocal(false);
-            renderAll();
-            setSyncPill('synced', 'Synced');
-            document.getElementById('updateBanner').classList.remove('show');
-            showToast('Loaded latest cloud schedule!');
-            return;
-          }
-          if (state.pendingAppReload) {
-            window.location.reload();
-          }
-        });
-        document.getElementById('dismissUpdateBtn').addEventListener('click', () => {
-          document.getElementById('updateBanner').classList.remove('show');
-        });
-
-        // Period Segmented Buttons
-        document.querySelectorAll('[data-period]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.period = btn.dataset.period;
-            renderAll();
-          });
-        });
-
-        // Split vs Full Grid toggle (desktop + mobile)
-        const handleToggleGrid = () => {
-          state.gridMode = state.gridMode === 'split' ? 'full' : 'split';
-          renderAll();
-        };
-        document.getElementById('toggleGridModeBtn').addEventListener('click', handleToggleGrid);
-        document.getElementById('toggleGridModeBtnMobile').addEventListener('click', handleToggleGrid);
-
-        // Prev / Next / Today Navigation
-        document.getElementById('prevBtn').addEventListener('click', () => {
-          const d = parseYMD(state.anchorDate);
-          if (state.period === 'month' || state.period === 'list') {
-            state.anchorDate = toYMD(new Date(d.getFullYear(), d.getMonth() - 1, 1));
-          } else {
-            state.anchorDate = toYMD(addDays(d, state.period === '1w' ? -7 : -14));
-          }
-          renderAll();
-        });
-
-        document.getElementById('nextBtn').addEventListener('click', () => {
-          const d = parseYMD(state.anchorDate);
-          if (state.period === 'month' || state.period === 'list') {
-            state.anchorDate = toYMD(new Date(d.getFullYear(), d.getMonth() + 1, 1));
-          } else {
-            state.anchorDate = toYMD(addDays(d, state.period === '1w' ? 7 : 14));
-          }
-          renderAll();
-        });
-
-        document.getElementById('todayBtn').addEventListener('click', () => {
-          const t = getTodayYMD();
-          state.anchorDate = t;
-          state.selectedDate = t;
-          renderAll();
-        });
-
-        // Filter Drawer & Legend Chips (desktop + mobile)
-        const handleToggleFilter = () => {
-          const dr = document.getElementById('filterDrawer');
-          dr.classList.toggle('open');
-          if (dr.classList.contains('open')) document.getElementById('searchInput').focus();
-        };
-        document.getElementById('toggleFilterBtn').addEventListener('click', handleToggleFilter);
-        document.getElementById('toggleFilterBtnMobile').addEventListener('click', handleToggleFilter);
-
-        document.getElementById('searchInput').addEventListener('input', e => {
-          state.search = e.target.value;
-          renderAll();
-        });
-        document.getElementById('searchClearInlineBtn').addEventListener('click', () => {
-          state.search = '';
-          const inp = document.getElementById('searchInput');
-          inp.value = '';
-          inp.focus();
-          renderAll();
-        });
-        document.getElementById('searchSummaryBar').addEventListener('click', e => {
-          const pill = e.target.closest('[data-jump-date]');
-          if (!pill) return;
-          const ymd = pill.dataset.jumpDate;
-          state.selectedDate = ymd;
-          state.anchorDate = ymd;
-          renderAll();
-          const detail = document.getElementById('detailPanel');
-          if (state.gridMode === 'split' && detail) {
-            detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-        document.getElementById('venueFilter').addEventListener('change', e => {
-          state.venueFilter = e.target.value;
-          renderAll();
-        });
-        document.getElementById('slotFilter').addEventListener('change', e => {
-          state.slotFilter = e.target.value;
-          renderAll();
-        });
-        document.getElementById('clearFilterBtn').addEventListener('click', () => {
-          state.search = '';
-          state.venueFilter = 'all';
-          state.slotFilter = 'all';
-          document.getElementById('searchInput').value = '';
-          document.getElementById('venueFilter').value = 'all';
-          document.getElementById('slotFilter').value = 'all';
-          renderAll();
-        });
-
-        document.querySelectorAll('[data-venue-chip]').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const v = chip.dataset.venueChip;
-            state.venueFilter = state.venueFilter === v ? 'all' : v;
-            document.getElementById('venueFilter').value = state.venueFilter;
-            renderAll();
-          });
-        });
-
-        // Calendar Day Selection, Full Grid Slot Click & Session Edit Click
-        document.getElementById('daysGrid').addEventListener('click', e => {
-          const slotBtn = e.target.closest('[data-slot-sess]');
-          if (slotBtn) {
-            e.stopPropagation();
-            openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx));
-            return;
-          }
-          const inviteCard = e.target.closest('[data-invite-session]');
-          if (inviteCard) {
-            e.stopPropagation();
-            openInviteModal(inviteCard.dataset.inviteSession);
-            return;
-          }
-          const editCard = e.target.closest('[data-edit-session]');
-          if (editCard) {
-            e.stopPropagation();
-            if (isEditorMode()) openSessionEditor(editCard.dataset.editSession);
-            else openHostWhatsAppModal(editCard.dataset.editSession);
-            return;
-          }
-          const cell = e.target.closest('[data-day]');
-          if (cell && state.gridMode === 'split') {
-            state.selectedDate = cell.dataset.day;
-            renderAll();
-          }
-        });
-
-        // Detail Panel Delegated Actions (Inline Slot Tap, Copy, Edit, Add)
-        document.getElementById('detailPanel').addEventListener('click', e => {
-          const slotBtn = e.target.closest('[data-slot-sess]');
-          if (slotBtn) {
-            openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx));
-            return;
-          }
-          const inviteBtn = e.target.closest('[data-invite-session]');
-          if (inviteBtn) {
-            openInviteModal(inviteBtn.dataset.inviteSession);
-            return;
-          }
-          const copyBtn = e.target.closest('[data-copy-session]');
-          if (copyBtn) {
-            const sess = state.sessions.find(s => s.id === copyBtn.dataset.copySession);
-            if (sess) {
-              navigator.clipboard.writeText(formatSingleSessionText(sess));
-              showToast('Session copied to clipboard!');
-            }
-            return;
-          }
-          const editBtn = e.target.closest('[data-edit-session]');
-          if (editBtn) {
-            if (isEditorMode()) openSessionEditor(editBtn.dataset.editSession);
-            else openHostWhatsAppModal(editBtn.dataset.editSession);
-            return;
-          }
-          const addBtn = e.target.closest('[data-add-on-date]');
-          if (addBtn) {
-            if (isEditorMode()) openNewSessionModal(addBtn.dataset.addOnDate);
-            else openHostWhatsAppModal(null, addBtn.dataset.addOnDate);
-          }
-        });
-
-        // Invite Text Modal copy button
-        document.getElementById('copyInviteTextBtn').addEventListener('click', () => {
-          const txt = document.getElementById('inviteTextArea').value;
-          navigator.clipboard.writeText(txt);
-          showToast('Invite text copied!');
-        });
-
-        // Slot Quick Modal Save/Clear (shown only in Editor Mode)
-        document.getElementById('saveSlotBtn').addEventListener('click', saveSlotEdit);
-        document.getElementById('slotPlayerInput').addEventListener('keydown', e => {
-          if (e.key === 'Enter' && isEditorMode()) {
-            e.preventDefault();
-            saveSlotEdit();
-          }
-        });
-        document.getElementById('clearSlotBtn').addEventListener('click', () => {
-          if (!isEditorMode()) return;
-          document.getElementById('slotPlayerInput').value = '';
-          saveSlotEdit();
-        });
-
-        // Full Session Add / Edit & Text Sync buttons (editable only in Editor Mode; otherwise WhatsApp popup)
-        const handleOpenAdd = () => {
-          const d = state.selectedDate || getTodayYMD();
-          if (isEditorMode()) openNewSessionModal(d);
-          else openHostWhatsAppModal(null, d);
-        };
-        document.getElementById('addSessionTopBtn').addEventListener('click', handleOpenAdd);
-        document.getElementById('addSessionTopBtnMobile').addEventListener('click', handleOpenAdd);
-        document.getElementById('saveSessionBtn').addEventListener('click', saveSessionModal);
-        document.getElementById('deleteSessionBtn').addEventListener('click', () => {
-          if (!state.editingSessionId) return;
-          state.sessions = state.sessions.filter(s => s.id !== state.editingSessionId);
-          saveLocal(true);
-          closeModal('sessionModal');
-          renderAll();
-          showToast('Session deleted');
-        });
-
-        // 2-Way Text Sync buttons (editable only in Editor Mode; otherwise WhatsApp popup)
-        const handleOpenTextSync = () => {
-          if (isEditorMode()) {
-            const today = getTodayYMD();
-            document.getElementById('exportFromDate').value = today;
-            document.getElementById('twoWayTextArea').value = exportSessionsToText(today);
-            openModal('textSyncModal');
-          } else {
-            openHostWhatsAppModal(null, null);
-          }
-        };
-        document.getElementById('openTextSyncBtn').addEventListener('click', handleOpenTextSync);
-        document.getElementById('openTextSyncBtnMobile').addEventListener('click', handleOpenTextSync);
-        document.getElementById('exportFromDate').addEventListener('change', e => {
-          document.getElementById('twoWayTextArea').value = exportSessionsToText(e.target.value);
-        });
-        document.getElementById('exportTodayQuickBtn').addEventListener('click', () => {
-          const t = getTodayYMD();
-          document.getElementById('exportFromDate').value = t;
-          document.getElementById('twoWayTextArea').value = exportSessionsToText(t);
-        });
-        document.getElementById('exportTmrQuickBtn').addEventListener('click', () => {
-          const tmr = toYMD(addDays(new Date(), 1));
-          document.getElementById('exportFromDate').value = tmr;
-          document.getElementById('twoWayTextArea').value = exportSessionsToText(tmr);
-        });
-        document.getElementById('exportAllQuickBtn').addEventListener('click', () => {
-          document.getElementById('exportFromDate').value = '';
-          document.getElementById('twoWayTextArea').value = exportSessionsToText('');
-        });
-        document.getElementById('copyExportTextBtn').addEventListener('click', () => {
-          const txt = document.getElementById('twoWayTextArea').value;
-          navigator.clipboard.writeText(txt);
-          showToast('Schedule text copied!');
-        });
-        document.getElementById('importTextSyncBtn').addEventListener('click', () => {
-          const raw = document.getElementById('twoWayTextArea').value;
-          const imported = parseScheduleText(raw);
-          if (!imported.length) {
-            showToast('Could not detect valid sessions in text.');
-            return;
-          }
-          let updated = 0;
-          let added = 0;
-          for (const inc of imported) {
-            const existingIdx = state.sessions.findIndex(s => s.date === inc.date && s.start === inc.start);
-            if (existingIdx >= 0) {
-              inc.id = state.sessions[existingIdx].id;
-              state.sessions[existingIdx] = inc;
-              updated++;
-            } else {
-              state.sessions.push(inc);
-              added++;
-            }
-          }
-          state.selectedDate = imported[0].date;
-          state.anchorDate = imported[0].date;
-          saveLocal(true);
-          closeModal('textSyncModal');
-          renderAll();
-          showToast(`Synced ${updated} updated, ${added} new session(s)!`);
-        });
-
-        // Cloud Sync & Auto-Update Modal
-        document.getElementById('openSyncModalBtn').addEventListener('click', () => {
-          document.getElementById('syncEndpointInput').value = config.endpointUrl || '';
-          document.getElementById('autoSyncToggle').checked = Boolean(config.autoSync);
-          document.getElementById('autoCheckToggle').checked = Boolean(config.autoCheck);
-          document.getElementById('editorEmailInput').value = config.editorEmail || '';
-          updateSyncInfoLabels();
-          updateEditorModeUi();
-          openModal('syncModal');
-        });
-        document.getElementById('unlockEditorBtn').addEventListener('click', () => {
-          const email = document.getElementById('editorEmailInput').value.trim().toLowerCase();
-          if (!ALLOWED_EDITORS.includes(email)) {
-            showToast('This email is not authorized to edit.');
-            return;
-          }
-          config.editorEmail = email;
-          try { localStorage.setItem(EDITOR_EMAIL_KEY, email); } catch (_) {}
-          saveConfig();
-          updateEditorModeUi();
-          renderAll();
-          showToast(`Edit mode unlocked for ${email}`);
-        });
-        document.getElementById('lockEditorBtn').addEventListener('click', () => {
-          config.editorEmail = '';
-          try { localStorage.removeItem(EDITOR_EMAIL_KEY); } catch (_) {}
-          document.getElementById('editorEmailInput').value = '';
-          saveConfig();
-          updateEditorModeUi();
-          renderAll();
-          showToast('Returned to read-only mode');
-        });
-        document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
-          config.endpointUrl = document.getElementById('syncEndpointInput').value.trim();
-          config.autoSync = document.getElementById('autoSyncToggle').checked;
-          config.autoCheck = document.getElementById('autoCheckToggle').checked;
-          saveConfig();
-          closeModal('syncModal');
-          showToast('Sync settings saved');
-          if (config.endpointUrl) checkRemoteUpdates(false);
-          else setSyncPill('local', 'Local saved');
-        });
-        document.getElementById('checkUpdateNowBtn').addEventListener('click', () => checkRemoteUpdates(true));
-        document.getElementById('pushSyncNowBtn').addEventListener('click', () => pushToCloud(true));
-
-        // App Icon & Host Access Modal (desktop + mobile)
-        const handleOpenIconModal = () => {
-          document.getElementById('editorEmailInput').value = config.editorEmail || '';
-          updateEditorModeUi();
-          openModal('iconModal');
-        };
-        document.getElementById('openIconModalBtn').addEventListener('click', handleOpenIconModal);
-        document.getElementById('openInstallLinkBtn').addEventListener('click', handleOpenIconModal);
-        document.getElementById('openInstallLinkBtnMobile').addEventListener('click', handleOpenIconModal);
-        document.getElementById('openHostFromSyncBtn').addEventListener('click', () => {
-          closeModal('syncModal');
-          handleOpenIconModal();
-        });
-        document.querySelectorAll('.theme-card').forEach(card => {
-          card.addEventListener('click', () => {
-            config.iconTheme = card.dataset.theme;
-            saveConfig();
-            applyAppIcons();
-            showToast('App icon updated!');
-          });
-        });
-        document.getElementById('downloadIconPngBtn').addEventListener('click', () => {
-          const url = generateAppIconDataUrl(config.iconTheme, 512);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `badminton-icon-${config.iconTheme}-512.png`;
-          a.click();
-        });
-
-        // Auto-check updates on visibilitychange, pageshow, and online reconnect
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && config.autoCheck) {
-            checkRemoteUpdates(false);
-          }
-        });
-        window.addEventListener('pageshow', e => {
-          if (e.persisted && config.autoCheck) {
-            checkRemoteUpdates(false);
-          }
-        });
-        window.addEventListener('online', () => {
-          if (localStorage.getItem(PENDING_KEY) && config.endpointUrl) {
-            pushToCloud(false);
-          } else if (config.autoCheck) {
-            checkRemoteUpdates(false);
-          }
-        });
-      }
-
-      function openHostWhatsAppModal(sessionId = null, dateYmd = null) {
-        const sess = sessionId ? state.sessions.find(s => s.id === sessionId) : null;
-        document.getElementById('slotEditorControls').style.display = 'none';
-        document.getElementById('clearSlotBtn').style.display = 'none';
-        document.getElementById('saveSlotBtn').style.display = 'none';
-        document.getElementById('slotWaFootBtn').style.display = 'inline-flex';
-        if (sess) {
-          const filled = filledCount(sess);
-          const openCount = Math.max(0, sess.maxSlots - filled);
-          const waUrl = buildWhatsAppUrl(sess, null);
-          document.getElementById('slotModalTitle').textContent = `Session — ${sess.start}–${sess.end}`;
-          document.getElementById('slotModalSub').textContent = `${sess.venue} (${sess.date})`;
-          document.getElementById('slotModalStatus').textContent = openCount > 0
-            ? `${openCount} open slot${openCount === 1 ? '' : 's'} available (${filled}/${sess.maxSlots}).`
-            : `This session is full (${filled}/${sess.maxSlots}).`;
-          const waLink = document.getElementById('slotWaLink');
-          waLink.href = waUrl;
-          waLink.textContent = HOST_WHATSAPP_DISPLAY;
-          document.getElementById('slotWaFootBtn').href = waUrl;
-        } else {
-          const dLabel = dateYmd ? `Date: ${dateYmd}` : 'Badminton Schedule';
-          const waMsg = dateYmd
-            ? `Hi, I want to join the badminton game on ${dateYmd}!`
-            : 'Hi, I want to join the badminton game!';
-          const waUrl = `https://wa.me/${HOST_WHATSAPP_INTL}?text=${encodeURIComponent(waMsg)}`;
-          document.getElementById('slotModalTitle').textContent = 'Join via WhatsApp';
-          document.getElementById('slotModalSub').textContent = dLabel;
-          document.getElementById('slotModalStatus').textContent = 'Only the host can add or edit sessions.';
-          const waLink = document.getElementById('slotWaLink');
-          waLink.href = waUrl;
-          waLink.textContent = HOST_WHATSAPP_DISPLAY;
-          document.getElementById('slotWaFootBtn').href = waUrl;
-        }
-        openModal('slotModal');
+      function openInviteModal(sessionId) {
+        const sess = state.sessions.find(s => s.id === sessionId);
+        if (!sess) return;
+        document.getElementById('inviteTextArea').value = formatInviteText(sess);
+        openModal('inviteModal');
       }
 
       function openSlotEditor(sessionId, slotIdx) {
+        if (state.role !== 'admin' && state.role !== 'join') return;
         const sess = state.sessions.find(s => s.id === sessionId);
         if (!sess) return;
-        const editor = isEditorMode();
-        const player = (sess.players[slotIdx] || '').trim();
-        const waUrl = buildWhatsAppUrl(sess, slotIdx);
+        state.editingSlot = { sessionId, slotIdx };
         document.getElementById('slotModalTitle').textContent = `Slot #${slotIdx + 1} — ${sess.start}`;
         document.getElementById('slotModalSub').textContent = `${sess.venue} (${sess.date})`;
-        document.getElementById('slotModalStatus').textContent = player
-          ? `Currently booked by: ${player}`
-          : 'This slot is open!';
-        const waLink = document.getElementById('slotWaLink');
-        waLink.href = waUrl;
-        waLink.textContent = HOST_WHATSAPP_DISPLAY;
-        document.getElementById('slotWaFootBtn').href = waUrl;
-
-        document.getElementById('slotEditorControls').style.display = editor ? 'block' : 'none';
-        document.getElementById('clearSlotBtn').style.display = editor ? 'inline-flex' : 'none';
-        document.getElementById('saveSlotBtn').style.display = editor ? 'inline-flex' : 'none';
-        document.getElementById('slotWaFootBtn').style.display = editor ? 'none' : 'inline-flex';
-
-        if (editor) {
-          state.editingSlot = { sessionId, slotIdx };
-          const input = document.getElementById('slotPlayerInput');
-          input.value = player;
-          openModal('slotModal');
-          setTimeout(() => input.focus(), 60);
-        } else {
-          state.editingSlot = null;
-          openModal('slotModal');
-        }
+        const input = document.getElementById('slotPlayerInput');
+        input.value = sess.players[slotIdx] || '';
+        openModal('slotModal');
+        setTimeout(() => input.focus(), 60);
       }
 
       function saveSlotEdit() {
-        if (!isEditorMode() || !state.editingSlot) return;
+        if ((state.role !== 'admin' && state.role !== 'join') || !state.editingSlot) return;
         const { sessionId, slotIdx } = state.editingSlot;
         const sess = state.sessions.find(s => s.id === sessionId);
         if (!sess) return;
         sess.players[slotIdx] = document.getElementById('slotPlayerInput').value.trim();
-        saveLocal(true);
+        saveLocalCache(true);
         closeModal('slotModal');
         renderAll();
         showToast('Slot updated');
       }
 
       function openNewSessionModal(dateYmd) {
+        if (state.role !== 'admin') return;
         state.editingSessionId = null;
         document.getElementById('sessionModalTitle').textContent = 'Add Badminton Session';
         document.getElementById('sessDate').value = dateYmd;
@@ -3512,6 +2470,7 @@
       }
 
       function openSessionEditor(sessionId) {
+        if (state.role !== 'admin') return;
         const sess = state.sessions.find(s => s.id === sessionId);
         if (!sess) return;
         state.editingSessionId = sess.id;
@@ -3521,64 +2480,379 @@
         document.getElementById('sessStart').value = sess.start;
         document.getElementById('sessEnd').value = sess.end;
         document.getElementById('sessVenue').value = sess.venue;
-        document.getElementById('sessPlayersText').value = sess.players
-          .map((p, i) => `${i + 1}. ${p}`)
-          .join('\n');
+        document.getElementById('sessPlayersText').value = sess.players.map((p, i) => `${i + 1}. ${p}`).join('\n');
         document.getElementById('deleteSessionBtn').style.visibility = 'visible';
         openModal('sessionModal');
       }
 
       function saveSessionModal() {
+        if (state.role !== 'admin') return;
         const date = document.getElementById('sessDate').value;
-        if (!date) {
-          showToast('Please choose a date.');
-          return;
-        }
+        if (!date) { showToast('Please choose a date.'); return; }
         const maxSlots = Math.max(1, Number(document.getElementById('sessMaxSlots').value) || 6);
         const start = document.getElementById('sessStart').value || '18:30';
         const end = document.getElementById('sessEnd').value || '20:30';
         const venue = document.getElementById('sessVenue').value.trim() || 'Court 1';
-        const rawLines = document.getElementById('sessPlayersText').value.split('\n');
-        const players = rawLines.map(l => l.replace(/^\s*\d+\.\s*/, '').trim());
-        while (players.length > 0 && players[players.length - 1] === '' && players.length > maxSlots) {
-          players.pop();
-        }
+        const players = document.getElementById('sessPlayersText').value.split('\n').map(l => l.replace(/^\s*\d+\.\s*/, '').trim());
+        while (players.length > 0 && players[players.length - 1] === '' && players.length > maxSlots) players.pop();
         const nextObj = normalizeSession({
           id: state.editingSessionId || `${date}-${start.replace(':', '')}-${Math.random().toString(36).slice(2, 6)}`,
-          date,
-          start,
-          end,
-          venue,
-          maxSlots: Math.max(maxSlots, players.length),
-          players
+          date, start, end, venue, maxSlots: Math.max(maxSlots, players.length), players
         });
-
         if (state.editingSessionId) {
           const idx = state.sessions.findIndex(s => s.id === state.editingSessionId);
           if (idx >= 0) state.sessions[idx] = nextObj;
         } else {
           state.sessions.push(nextObj);
         }
-
         state.selectedDate = date;
-        saveLocal(true);
+        saveLocalCache(true);
         closeModal('sessionModal');
         renderAll();
         showToast('Session saved');
       }
 
+      // Procedural High-Res PWA Icon Generator
+      function generateAppIconDataUrl(themeName, size = 512) {
+        const themes = {
+          emerald: { bg1: '#059669', bg2: '#064e3b', cork: '#fef3c7', band: '#ef4444' },
+          royal:   { bg1: '#2563eb', bg2: '#1e1b4b', cork: '#f8fafc', band: '#f59e0b' },
+          gold:    { bg1: '#1e293b', bg2: '#090d16', cork: '#fef08a', band: '#f59e0b' }
+        };
+        const t = themes[themeName] || themes.emerald;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, t.bg1); grad.addColorStop(1, t.bg2);
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = size * 0.018;
+        ctx.strokeRect(size * 0.08, size * 0.08, size * 0.84, size * 0.84);
+        ctx.save(); ctx.translate(size * 0.52, size * 0.54); ctx.rotate(-Math.PI / 5.5);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(-size * 0.09, size * 0.08); ctx.lineTo(-size * 0.22, -size * 0.28); ctx.lineTo(size * 0.22, -size * 0.28); ctx.lineTo(size * 0.09, size * 0.08); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = t.bg2; ctx.lineWidth = size * 0.016;
+        for (let f = -2; f <= 2; f++) { ctx.beginPath(); ctx.moveTo(f * size * 0.032, size * 0.08); ctx.lineTo(f * size * 0.082, -size * 0.27); ctx.stroke(); }
+        ctx.fillStyle = t.band; ctx.fillRect(-size * 0.095, size * 0.07, size * 0.19, size * 0.04);
+        ctx.fillStyle = t.cork; ctx.beginPath(); ctx.arc(0, size * 0.12, size * 0.092, 0, Math.PI, false); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return c.toDataURL('image/png');
+      }
+
+      function applyAppIcons() {
+        const icon180 = generateAppIconDataUrl(config.iconTheme, 180);
+        const icon512 = generateAppIconDataUrl(config.iconTheme, 512);
+        document.getElementById('headerAppIcon').src = icon180;
+        document.getElementById('lockAppIcon').src = icon180;
+        document.getElementById('dynamicFavicon').href = icon180;
+        document.getElementById('dynamicAppleIcon').href = icon180;
+        document.getElementById('prevEmerald').src = generateAppIconDataUrl('emerald', 160);
+        document.getElementById('prevRoyal').src = generateAppIconDataUrl('royal', 160);
+        document.getElementById('prevGold').src = generateAppIconDataUrl('gold', 160);
+        document.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('active', c.dataset.theme === config.iconTheme));
+        const manifest = {
+          name: 'Badminton Schedule', short_name: 'Badminton', start_url: './', display: 'standalone',
+          background_color: '#f3f6f5',
+          theme_color: config.iconTheme === 'royal' ? '#2563eb' : (config.iconTheme === 'gold' ? '#1e293b' : '#059669'),
+          icons: [{ src: icon180, sizes: '180x180', type: 'image/png' }, { src: icon512, sizes: '512x512', type: 'image/png' }]
+        };
+        let link = document.getElementById('dynamicManifestLink');
+        if (!link) { link = document.createElement('link'); link.id = 'dynamicManifestLink'; link.rel = 'manifest'; document.head.appendChild(link); }
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+        document.querySelectorAll('.modal-backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open')); });
+
+        // Lock screen manual access code
+        document.getElementById('applyManualCodeBtn').addEventListener('click', () => {
+          const tok = extractTokenFromInput(document.getElementById('manualCodeInput').value);
+          if (!tok) { showToast('Please enter a valid access code or invite link.'); return; }
+          state.accessToken = tok;
+          try { localStorage.setItem(TOKEN_STORAGE_KEY, tok); } catch (_) {}
+          document.getElementById('lockScreen').classList.remove('show');
+          document.getElementById('loadingScreen').classList.add('show');
+          verifyAccessAndLoad(false);
+        });
+
+        // Update banner
+        document.getElementById('applyUpdateBtn').addEventListener('click', () => {
+          if (state.pendingRemotePayload && Array.isArray(state.pendingRemotePayload.sessions)) {
+            state.sessions = state.pendingRemotePayload.sessions.map(normalizeSession);
+            state.updatedAt = state.pendingRemotePayload.updatedAt || new Date().toISOString();
+            try { localStorage.removeItem(PENDING_STORAGE_KEY); } catch (_) {}
+            state.pendingRemotePayload = null;
+            saveLocalCache(false);
+            renderAll();
+            setSyncPill('synced', 'Synced');
+            document.getElementById('updateBanner').classList.remove('show');
+            showToast('Loaded latest schedule!');
+            return;
+          }
+          if (state.pendingAppReload) window.location.reload();
+        });
+        document.getElementById('dismissUpdateBtn').addEventListener('click', () => document.getElementById('updateBanner').classList.remove('show'));
+
+        // Period & Grid Mode
+        document.querySelectorAll('[data-period]').forEach(btn => btn.addEventListener('click', () => { state.period = btn.dataset.period; renderAll(); }));
+        const toggleGrid = () => { state.gridMode = state.gridMode === 'split' ? 'full' : 'split'; renderAll(); };
+        document.getElementById('toggleGridModeBtn').addEventListener('click', toggleGrid);
+        document.getElementById('toggleGridModeBtnMobile').addEventListener('click', toggleGrid);
+
+        // Date navigation
+        document.getElementById('prevBtn').addEventListener('click', () => {
+          const d = parseYMD(state.anchorDate);
+          state.anchorDate = (state.period === 'month' || state.period === 'list')
+            ? toYMD(new Date(d.getFullYear(), d.getMonth() - 1, 1))
+            : toYMD(addDays(d, state.period === '1w' ? -7 : -14));
+          renderAll();
+        });
+        document.getElementById('nextBtn').addEventListener('click', () => {
+          const d = parseYMD(state.anchorDate);
+          state.anchorDate = (state.period === 'month' || state.period === 'list')
+            ? toYMD(new Date(d.getFullYear(), d.getMonth() + 1, 1))
+            : toYMD(addDays(d, state.period === '1w' ? 7 : 14));
+          renderAll();
+        });
+        document.getElementById('todayBtn').addEventListener('click', () => {
+          const t = getTodayYMD();
+          state.anchorDate = t; state.selectedDate = t;
+          renderAll();
+        });
+
+        // Search & filters
+        const toggleFilter = () => document.getElementById('filterDrawer').classList.toggle('open');
+        document.getElementById('toggleFilterBtn').addEventListener('click', toggleFilter);
+        document.getElementById('toggleFilterBtnMobile').addEventListener('click', toggleFilter);
+        document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderAll(); });
+        document.getElementById('searchClearInlineBtn').addEventListener('click', () => { state.search = ''; document.getElementById('searchInput').value = ''; renderAll(); });
+        document.getElementById('searchSummaryBar').addEventListener('click', e => {
+          const pill = e.target.closest('[data-jump-date]');
+          if (!pill) return;
+          state.selectedDate = pill.dataset.jumpDate;
+          state.anchorDate = pill.dataset.jumpDate;
+          renderAll();
+        });
+        document.getElementById('venueFilter').addEventListener('change', e => { state.venueFilter = e.target.value; renderAll(); });
+        document.getElementById('slotFilter').addEventListener('change', e => { state.slotFilter = e.target.value; renderAll(); });
+        document.getElementById('clearFilterBtn').addEventListener('click', () => {
+          state.search = ''; state.venueFilter = 'all'; state.slotFilter = 'all';
+          document.getElementById('searchInput').value = '';
+          document.getElementById('venueFilter').value = 'all';
+          document.getElementById('slotFilter').value = 'all';
+          renderAll();
+        });
+        document.querySelectorAll('[data-venue-chip]').forEach(chip => chip.addEventListener('click', () => {
+          state.venueFilter = state.venueFilter === chip.dataset.venueChip ? 'all' : chip.dataset.venueChip;
+          document.getElementById('venueFilter').value = state.venueFilter;
+          renderAll();
+        }));
+
+        // Calendar grid clicks
+        document.getElementById('daysGrid').addEventListener('click', e => {
+          const inviteBtn = e.target.closest('[data-invite-session]');
+          if (inviteBtn) { e.stopPropagation(); openInviteModal(inviteBtn.dataset.inviteSession); return; }
+          const editBtn = e.target.closest('[data-edit-session]');
+          if (editBtn) { e.stopPropagation(); openSessionEditor(editBtn.dataset.editSession); return; }
+          const slotBtn = e.target.closest('[data-slot-sess]');
+          if (slotBtn) { e.stopPropagation(); openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx)); return; }
+          const cell = e.target.closest('[data-day]');
+          if (cell && state.gridMode === 'split') { state.selectedDate = cell.dataset.day; renderAll(); }
+        });
+
+        // Detail panel clicks
+        document.getElementById('detailPanel').addEventListener('click', e => {
+          const inviteBtn = e.target.closest('[data-invite-session]');
+          if (inviteBtn) { openInviteModal(inviteBtn.dataset.inviteSession); return; }
+          const copyBtn = e.target.closest('[data-copy-session]');
+          if (copyBtn) {
+            const sess = state.sessions.find(s => s.id === copyBtn.dataset.copySession);
+            if (sess) { navigator.clipboard.writeText(formatSingleSessionText(sess)); showToast('Session copied!'); }
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-session]');
+          if (editBtn) { openSessionEditor(editBtn.dataset.editSession); return; }
+          const addBtn = e.target.closest('[data-add-on-date]');
+          if (addBtn) { openNewSessionModal(addBtn.dataset.addOnDate); return; }
+          const slotBtn = e.target.closest('[data-slot-sess]');
+          if (slotBtn) { openSlotEditor(slotBtn.dataset.slotSess, Number(slotBtn.dataset.slotIdx)); }
+        });
+
+        // Slot editor modal
+        document.getElementById('saveSlotBtn').addEventListener('click', saveSlotEdit);
+        document.getElementById('slotPlayerInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveSlotEdit(); } });
+        document.getElementById('clearSlotBtn').addEventListener('click', () => { document.getElementById('slotPlayerInput').value = ''; saveSlotEdit(); });
+
+        // Session editor modal
+        const openAdd = () => openNewSessionModal(state.selectedDate || getTodayYMD());
+        document.getElementById('addSessionTopBtn').addEventListener('click', openAdd);
+        document.getElementById('addSessionTopBtnMobile').addEventListener('click', openAdd);
+        document.getElementById('saveSessionBtn').addEventListener('click', saveSessionModal);
+        document.getElementById('deleteSessionBtn').addEventListener('click', () => {
+          if (state.role !== 'admin' || !state.editingSessionId) return;
+          state.sessions = state.sessions.filter(s => s.id !== state.editingSessionId);
+          saveLocalCache(true);
+          closeModal('sessionModal');
+          renderAll();
+          showToast('Session deleted');
+        });
+
+        // Invite text modal
+        document.getElementById('copyInviteTextBtn').addEventListener('click', () => {
+          navigator.clipboard.writeText(document.getElementById('inviteTextArea').value);
+          showToast('Invite text copied!');
+        });
+
+        // 2-Way Text Sync modal (Admin)
+        const openTextSync = () => {
+          if (state.role !== 'admin') return;
+          const today = getTodayYMD();
+          document.getElementById('exportFromDate').value = today;
+          document.getElementById('twoWayTextArea').value = exportSessionsToText(today);
+          openModal('textSyncModal');
+        };
+        document.getElementById('openTextSyncBtn').addEventListener('click', openTextSync);
+        document.getElementById('openTextSyncBtnMobile').addEventListener('click', openTextSync);
+        document.getElementById('exportFromDate').addEventListener('change', e => { document.getElementById('twoWayTextArea').value = exportSessionsToText(e.target.value); });
+        document.getElementById('exportTodayQuickBtn').addEventListener('click', () => { const t = getTodayYMD(); document.getElementById('exportFromDate').value = t; document.getElementById('twoWayTextArea').value = exportSessionsToText(t); });
+        document.getElementById('exportTmrQuickBtn').addEventListener('click', () => { const tmr = toYMD(addDays(new Date(), 1)); document.getElementById('exportFromDate').value = tmr; document.getElementById('twoWayTextArea').value = exportSessionsToText(tmr); });
+        document.getElementById('exportAllQuickBtn').addEventListener('click', () => { document.getElementById('exportFromDate').value = ''; document.getElementById('twoWayTextArea').value = exportSessionsToText(''); });
+        document.getElementById('copyExportTextBtn').addEventListener('click', () => { navigator.clipboard.writeText(document.getElementById('twoWayTextArea').value); showToast('Schedule text copied!'); });
+        document.getElementById('importTextSyncBtn').addEventListener('click', () => {
+          if (state.role !== 'admin') return;
+          const imported = parseScheduleText(document.getElementById('twoWayTextArea').value);
+          if (!imported.length) { showToast('Could not detect valid sessions.'); return; }
+          let upd = 0, add = 0;
+          for (const inc of imported) {
+            const idx = state.sessions.findIndex(s => s.date === inc.date && s.start === inc.start);
+            if (idx >= 0) { inc.id = state.sessions[idx].id; state.sessions[idx] = inc; upd++; }
+            else { state.sessions.push(inc); add++; }
+          }
+          state.selectedDate = imported[0].date; state.anchorDate = imported[0].date;
+          saveLocalCache(true); closeModal('textSyncModal'); renderAll();
+          showToast(`Synced ${upd} updated, ${add} new session(s)!`);
+        });
+
+        // Cloud Sync modal
+        document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+          document.getElementById('syncEndpointInput').value = config.endpointUrl || '';
+          updateSyncInfoLabels();
+          openModal('syncModal');
+        });
+        document.getElementById('checkUpdateNowBtn').addEventListener('click', () => verifyAccessAndLoad(false));
+        document.getElementById('pushSyncNowBtn').addEventListener('click', () => pushToCloud(true));
+        document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
+          if (state.role !== 'admin') return;
+          config.endpointUrl = document.getElementById('syncEndpointInput').value.trim() || DEFAULT_SYNC_ENDPOINT;
+          saveConfig(); closeModal('syncModal'); showToast('Sync URL saved');
+          verifyAccessAndLoad(false);
+        });
+
+        // Icon & Install modal
+        const openIcon = () => openModal('iconModal');
+        document.getElementById('openIconModalBtn').addEventListener('click', openIcon);
+        document.getElementById('openInstallLinkBtn').addEventListener('click', openIcon);
+        document.getElementById('openInstallLinkBtnMobile').addEventListener('click', openIcon);
+        document.querySelectorAll('.theme-card').forEach(card => card.addEventListener('click', () => {
+          config.iconTheme = card.dataset.theme; saveConfig(); applyAppIcons(); showToast('App icon updated!');
+        }));
+        document.getElementById('downloadIconPngBtn').addEventListener('click', () => {
+          const a = document.createElement('a'); a.href = generateAppIconDataUrl(config.iconTheme, 512);
+          a.download = `badminton-icon-${config.iconTheme}-512.png`; a.click();
+        });
+        document.getElementById('signOutBtn').addEventListener('click', () => {
+          try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (_) {}
+          state.accessToken = ''; state.role = null;
+          closeModal('iconModal');
+          showLockScreen('missing', state.hostWhatsapp);
+        });
+
+        // Share & Access Manager (Admin)
+        const openShare = () => {
+          if (state.role !== 'admin') return;
+          openModal('shareAccessModal');
+          loadTokensList();
+        };
+        document.getElementById('openShareAccessBtn').addEventListener('click', openShare);
+        document.getElementById('openShareAccessBtnMobile').addEventListener('click', openShare);
+        document.getElementById('refreshTokensBtn').addEventListener('click', loadTokensList);
+        document.querySelectorAll('#durationPills .dur-pill').forEach(pill => pill.addEventListener('click', () => {
+          state.newTokenDuration = pill.dataset.dur;
+          document.querySelectorAll('#durationPills .dur-pill').forEach(p => p.classList.toggle('active', p === pill));
+        }));
+        document.getElementById('createTokenBtn').addEventListener('click', async () => {
+          const label = document.getElementById('newTokenLabel').value.trim() || 'Guest';
+          const role = document.getElementById('newTokenRole').value;
+          const btn = document.getElementById('createTokenBtn');
+          btn.disabled = true; btn.textContent = 'Generating...';
+          try {
+            const data = await apiPost({ action: 'create_token', label, role, durationCode: state.newTokenDuration });
+            if (!data || !data.ok || !data.token) {
+              showToast((data && data.error) || 'Failed to create link.');
+              return;
+            }
+            const link = buildInviteLink(data.token.token);
+            try { await navigator.clipboard.writeText(link); } catch (_) {}
+            document.getElementById('newTokenLabel').value = '';
+            state.tokens = Array.isArray(data.tokens) ? data.tokens : state.tokens;
+            renderTokensList();
+            showToast(`Link created & copied (${DURATION_LABELS[state.newTokenDuration] || state.newTokenDuration})!`);
+          } catch (_) {
+            showToast('Network error creating link.');
+          } finally {
+            btn.disabled = false; btn.textContent = 'Generate & Copy Link';
+          }
+        });
+        document.getElementById('tokenListContainer').addEventListener('click', async e => {
+          const copyBtn = e.target.closest('[data-copy-token]');
+          if (copyBtn) {
+            const link = buildInviteLink(copyBtn.dataset.copyToken);
+            try { await navigator.clipboard.writeText(link); showToast('Invite link copied!'); } catch (_) { showToast(link); }
+            return;
+          }
+          const kickBtn = e.target.closest('[data-kick-token]');
+          if (kickBtn) {
+            const data = await apiPost({ action: 'revoke_token', token: kickBtn.dataset.kickToken });
+            if (data && data.ok) { state.tokens = data.tokens || []; renderTokensList(); showToast('Access revoked (Kicked).'); }
+            else showToast((data && data.error) || 'Failed to revoke.');
+            return;
+          }
+          const extBtn = e.target.closest('[data-extend-token]');
+          if (extBtn) {
+            const tok = extBtn.dataset.extendToken;
+            const sel = document.querySelector(`[data-extend-select="${CSS.escape(tok)}"]`);
+            const dur = sel ? sel.value : '7d';
+            const data = await apiPost({ action: 'extend_token', token: tok, durationCode: dur });
+            if (data && data.ok) { state.tokens = data.tokens || []; renderTokensList(); showToast(`Extended (${DURATION_LABELS[dur] || dur}).`); }
+            else showToast((data && data.error) || 'Failed to extend.');
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-token]');
+          if (delBtn) {
+            const data = await apiPost({ action: 'delete_token', token: delBtn.dataset.deleteToken });
+            if (data && data.ok) { state.tokens = data.tokens || []; renderTokensList(); showToast('Deleted link record.'); }
+            else showToast((data && data.error) || 'Failed to delete.');
+          }
+        });
+
+        // Auto re-validate on tab focus, pageshow, and online reconnect
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') verifyAccessAndLoad(true);
+        });
+        window.addEventListener('pageshow', e => {
+          if (e.persisted) verifyAccessAndLoad(true);
+        });
+        window.addEventListener('online', () => verifyAccessAndLoad(true));
+      }
+
       // Initialize App
-      loadStorage();
+      loadConfig();
       applyAppIcons();
       bindEvents();
-      updateEditorModeUi();
-      renderAll();
-      if (config.endpointUrl) {
-        setSyncPill('synced', 'Cloud ready');
-      }
-      if (config.autoCheck) {
-        checkRemoteUpdates(false);
-      }
+      state.accessToken = getInitialToken();
+      verifyAccessAndLoad(false);
     })();
   </script>
 </body>
