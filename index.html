@@ -1825,7 +1825,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v11</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v12</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1915,7 +1915,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v11';
+      const APP_VERSION = '2026.12.21-v12';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
@@ -2272,11 +2272,21 @@
         return `${fmtFull(start)} - ${fmtFull(end)}`;
       }
 
+      function stripCourtFromVenue(venue) {
+        const raw = (venue || '').trim();
+        const cleaned = raw
+          .replace(/\s*\bcourts?\s*\d+(?:\s*(?:and|&|,|-|\/)\s*(?:courts?\s*)?\d+)*\b/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/[\s,\-–&/]+$/, '')
+          .trim();
+        return cleaned || raw || 'TBD';
+      }
+
       function formatInviteText(sess) {
         const d = parseYMD(sess.date);
         const dateStr = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} (${DAYS_LONG[d.getDay()].slice(0, 3)})`;
         const timeStr = formatInviteTimeRange(sess.start, sess.end);
-        const venueStr = (sess.venue || 'Court 1').trim();
+        const venueStr = stripCourtFromVenue(sess.venue);
         return [
           'Looking for friendly badminton doubles players!',
           '',
