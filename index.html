@@ -745,8 +745,128 @@
       background: #f0fdf4;
       box-shadow: inset 0 0 0 2px var(--brand);
     }
+    .day-cell.search-dim {
+      opacity: 0.34;
+    }
     .day-cell.search-hit {
-      box-shadow: inset 0 0 0 2px #eab308;
+      background: #fef9c3 !important;
+      box-shadow: inset 0 0 0 2.5px #f59e0b !important;
+      opacity: 1 !important;
+    }
+    .day-cell.search-hit .day-num {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+    .day-cell.search-hit.selected {
+      box-shadow: inset 0 0 0 2.5px #d97706 !important;
+    }
+    .chip-type-a.search-chip-hit {
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+    .chip-type-a.search-item-dim,
+    .full-session-card.search-item-dim {
+      opacity: 0.32;
+    }
+    .full-session-card.search-card-hit {
+      box-shadow: 0 0 0 2.5px #f59e0b, 0 4px 12px rgba(245, 158, 11, 0.22);
+    }
+    .full-slot-chip.slot-search-hit,
+    .slot-row.slot-search-hit {
+      background: #fef08a !important;
+      border-color: #f59e0b !important;
+    }
+
+    /* Always-visible player search bar & highlight summary */
+    .search-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      flex-wrap: wrap;
+    }
+    .search-box-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+    .search-box-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: #64748b;
+      pointer-events: none;
+    }
+    .search-box-wrap .search-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 34px 0 34px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 14.5px;
+    }
+    .search-box-wrap .search-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear-btn.show { display: inline-flex; }
+    .search-summary-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #fef9c3;
+      border: 1px solid #f59e0b;
+      font-size: 13.5px;
+      color: #78350f;
+    }
+    .search-summary-bar.show { display: flex; }
+    .search-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #d97706;
+      background: #ffffff;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-date-pill:hover {
+      background: #f59e0b;
+      color: #ffffff;
     }
 
     .day-num-row {
@@ -1504,9 +1624,18 @@
         </button>
       </div>
 
-      <!-- Collapsible Search & Filter Drawer -->
+      <!-- Always-Visible Player Search & Highlight Bar -->
+      <div class="search-bar-row">
+        <div class="search-box-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="Search player name to highlight dates (e.g. Julian)..." autocomplete="off" />
+          <button class="search-clear-btn" id="searchClearInlineBtn" type="button" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+      <div class="search-summary-bar" id="searchSummaryBar"></div>
+
+      <!-- Collapsible Venue / Status Filter Drawer -->
       <div class="filter-drawer" id="filterDrawer">
-        <input class="search-input" id="searchInput" type="search" placeholder="Search player or court (e.g. Julian, Court 1)..." />
         <select class="select-input" id="venueFilter">
           <option value="all">All Venues</option>
           <option value="bishan">Bishan CC</option>
@@ -1696,7 +1825,7 @@
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v9</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v10</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1766,7 +1895,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v9';
+      const APP_VERSION = '2026.12.21-v10';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
@@ -2044,19 +2173,58 @@
         return safe.replace(new RegExp(`(${escQ})`, 'gi'), '<mark class="hl">$1</mark>');
       }
 
-      function matchesFilters(sess) {
+      function matchesVenueAndStatus(sess) {
         const vType = classifyVenue(sess.venue);
         if (state.venueFilter !== 'all' && vType !== state.venueFilter) return false;
         const filled = filledCount(sess);
         const isFull = filled >= sess.maxSlots;
         if (state.slotFilter === 'open' && isFull) return false;
         if (state.slotFilter === 'full' && !isFull) return false;
-        const q = state.search.trim().toLowerCase();
-        if (q) {
-          const hay = `${sess.venue} ${sess.start} ${sess.end} ${sess.players.join(' ')}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
         return true;
+      }
+
+      function matchesSearchQuery(sess) {
+        const q = state.search.trim().toLowerCase();
+        if (!q) return false;
+        const hay = `${sess.venue} ${sess.start} ${sess.end} ${sess.players.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      }
+
+      function matchesFilters(sess) {
+        if (!matchesVenueAndStatus(sess)) return false;
+        const q = state.search.trim();
+        if (q && !matchesSearchQuery(sess)) return false;
+        return true;
+      }
+
+      function updateSearchSummary() {
+        const bar = document.getElementById('searchSummaryBar');
+        const clearBtn = document.getElementById('searchClearInlineBtn');
+        const q = state.search.trim();
+        if (clearBtn) clearBtn.classList.toggle('show', Boolean(q));
+        if (!bar) return;
+        if (!q) {
+          bar.classList.remove('show');
+          bar.innerHTML = '';
+          return;
+        }
+        const matched = state.sessions
+          .filter(s => matchesVenueAndStatus(s) && matchesSearchQuery(s))
+          .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+        if (!matched.length) {
+          bar.classList.add('show');
+          bar.innerHTML = `<span>No matching sessions found for <strong>"${escapeHtml(q)}"</strong>.</span>`;
+          return;
+        }
+        const uniqueDates = [...new Set(matched.map(s => s.date))];
+        const pills = uniqueDates.map(ymd => {
+          const d = parseYMD(ymd);
+          const count = matched.filter(s => s.date === ymd).length;
+          const label = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}${count > 1 ? ` (${count})` : ''}`;
+          return `<button class="search-date-pill" type="button" data-jump-date="${ymd}">${escapeHtml(label)}</button>`;
+        }).join('');
+        bar.classList.add('show');
+        bar.innerHTML = `<span><strong>"${escapeHtml(q)}"</strong>: ${uniqueDates.length} day${uniqueDates.length === 1 ? '' : 's'} (${matched.length} session${matched.length === 1 ? '' : 's'})</span>${pills}`;
       }
 
       function format12hRange(start, end) {
@@ -2240,6 +2408,7 @@
         const calSection = document.getElementById('calendarSection');
         if (state.period === 'list') {
           calSection.style.display = 'none';
+          updateSearchSummary();
           renderListView();
           return;
         }
@@ -2251,11 +2420,14 @@
         const days = getVisibleDays();
         const daysGrid = document.getElementById('daysGrid');
         const todayYmd = getTodayYMD();
+        const hasSearch = state.search.trim() !== '';
 
-        // Group sessions by date
+        updateSearchSummary();
+
+        // Group sessions by date (keep ALL venue/status-matching sessions visible during search so we highlight instead of hide)
         const byDate = {};
         for (const s of state.sessions) {
-          if (!matchesFilters(s)) continue;
+          if (!matchesVenueAndStatus(s)) continue;
           if (!byDate[s.date]) byDate[s.date] = [];
           byDate[s.date].push(s);
         }
@@ -2277,13 +2449,14 @@
           const list = byDate[d.date] || [];
           const isToday = d.date === todayYmd;
           const isSelected = state.gridMode === 'split' && d.date === state.selectedDate;
-          const hasSearchHit = state.search.trim() !== '' && list.length > 0;
+          const hasSearchHit = hasSearch && list.some(s => matchesSearchQuery(s));
 
           const classes = ['day-cell'];
           if (d.outside) classes.push('outside-month');
           if (isToday) classes.push('is-today');
           if (isSelected) classes.push('selected');
           if (hasSearchHit) classes.push('search-hit');
+          else if (hasSearch) classes.push('search-dim');
           if (state.period === 'month' && !weekHasSessions[weekIdx]) {
             classes.push('empty-week');
           } else if (state.gridMode === 'full') {
@@ -2302,6 +2475,8 @@
               const vClass = `venue-${classifyVenue(sess.venue)}`;
               const filled = filledCount(sess);
               const isFull = filled >= sess.maxSlots;
+              const sessHit = hasSearch && matchesSearchQuery(sess);
+              const chipSearchCls = hasSearch ? (sessHit ? 'search-chip-hit' : 'search-item-dim') : '';
               let extraNames = '';
               if (state.period === '1w') {
                 const nonEmpty = sess.players.filter(Boolean).slice(0, 4);
@@ -2310,7 +2485,7 @@
                 }
               }
               bodyHtml += `
-                <div class="chip-type-a ${vClass}">
+                <div class="chip-type-a ${vClass} ${chipSearchCls}">
                   <div class="chip-time">${escapeHtml(sess.start)}</div>
                   <div class="chip-slots">
                     <span class="status-dot ${isFull ? 'full' : 'open'}"></span>
@@ -2321,6 +2496,7 @@
               `;
             }
           } else {
+            const qLow = state.search.trim().toLowerCase();
             for (const sess of list) {
               const vClass = `venue-${classifyVenue(sess.venue)}`;
               const filled = filledCount(sess);
@@ -2328,12 +2504,15 @@
               const isFull = openCount === 0;
               const badgeText = isFull ? `Full ${filled}/${sess.maxSlots}` : `${openCount} open`;
               const twoColClass = sess.maxSlots > 6 ? 'two-col' : '';
+              const sessHit = hasSearch && matchesSearchQuery(sess);
+              const cardSearchCls = hasSearch ? (sessHit ? 'search-card-hit' : 'search-item-dim') : '';
               const slotChips = [];
               for (let i = 0; i < sess.maxSlots; i++) {
                 const p = (sess.players[i] || '').trim();
+                const nameHit = qLow && p.toLowerCase().includes(qLow);
                 if (p) {
                   slotChips.push(`
-                    <button class="full-slot-chip" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}" title="Tap to edit slot #${i + 1}">
+                    <button class="full-slot-chip ${nameHit ? 'slot-search-hit' : ''}" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}" title="Tap to view slot #${i + 1}">
                       <span class="full-slot-idx">${i + 1}.</span>
                       <span class="full-slot-name">${highlightText(p)}</span>
                     </button>
@@ -2348,7 +2527,7 @@
                 }
               }
               bodyHtml += `
-                <div class="full-session-card ${vClass}">
+                <div class="full-session-card ${vClass} ${cardSearchCls}">
                   <div class="full-card-head-strip">
                     <span class="full-card-time">${escapeHtml(sess.start)}–${escapeHtml(sess.end)}</span>
                     <button class="full-card-edit-btn" type="button" data-edit-session="${escapeHtml(sess.id)}" title="Edit session details">Edit</button>
@@ -2394,11 +2573,13 @@
         const isFull = openCount === 0;
 
         let slotsHtml = '';
+        const qLow = state.search.trim().toLowerCase();
         for (let i = 0; i < sess.maxSlots; i++) {
           const name = (sess.players[i] || '').trim();
+          const nameHit = qLow && name.toLowerCase().includes(qLow);
           if (name) {
             slotsHtml += `
-              <button class="slot-row" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}">
+              <button class="slot-row ${nameHit ? 'slot-search-hit' : ''}" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}">
                 <span class="slot-index">${i + 1}.</span>
                 <span class="slot-name">${highlightText(name)}</span>
                 ${isEditorMode() ? '<span class="slot-edit-hint">Edit</span>' : ''}
@@ -2442,7 +2623,7 @@
         const d = parseYMD(state.selectedDate);
         const isToday = state.selectedDate === getTodayYMD();
         const titleStr = `${DAYS_LONG[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
-        const list = state.sessions.filter(s => s.date === state.selectedDate && matchesFilters(s));
+        const list = state.sessions.filter(s => s.date === state.selectedDate && matchesVenueAndStatus(s));
 
         let content = `
           <div class="detail-header">
@@ -2855,6 +3036,25 @@
         document.getElementById('searchInput').addEventListener('input', e => {
           state.search = e.target.value;
           renderAll();
+        });
+        document.getElementById('searchClearInlineBtn').addEventListener('click', () => {
+          state.search = '';
+          const inp = document.getElementById('searchInput');
+          inp.value = '';
+          inp.focus();
+          renderAll();
+        });
+        document.getElementById('searchSummaryBar').addEventListener('click', e => {
+          const pill = e.target.closest('[data-jump-date]');
+          if (!pill) return;
+          const ymd = pill.dataset.jumpDate;
+          state.selectedDate = ymd;
+          state.anchorDate = ymd;
+          renderAll();
+          const detail = document.getElementById('detailPanel');
+          if (state.gridMode === 'split' && detail) {
+            detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
         });
         document.getElementById('venueFilter').addEventListener('change', e => {
           state.venueFilter = e.target.value;
