@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v9",
-  "updatedAt": "2026-12-22T01:03:00+08:00",
-  "notes": "Highlighted female players marked with (F) in soft rose/pink across Split (2w/1w), Full Grid, and Detail/List views. Set default new session time to 19:30 - 21:30."
+  "version": "2026.12.22-v10",
+  "updatedAt": "2026-12-22T01:08:00+08:00",
+  "notes": "Fixed truncated female player names in 2w/1w mobile Split View by removing extra padding/bold width on .mn-female, switching mini-names from ellipsis to clip, and tightening font/letter-spacing."
 }
