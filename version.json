@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v8",
-  "updatedAt": "2026-12-22T00:52:00+08:00",
-  "notes": "Restored clickable + Join & WhatsApp confirmation popup ('Kindly message 89175684 to confirm the slot.') for all roles including View Only, while keeping slot edit inputs restricted to Join and Admin roles."
+  "version": "2026.12.22-v9",
+  "updatedAt": "2026-12-22T01:03:00+08:00",
+  "notes": "Highlighted female players marked with (F) in soft rose/pink across Split (2w/1w), Full Grid, and Detail/List views. Set default new session time to 19:30 - 21:30."
 }
