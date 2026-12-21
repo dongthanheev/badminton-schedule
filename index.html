@@ -1495,7 +1495,7 @@
     <section class="detail-panel" id="detailPanel"></section>
   </div>
 
-  <!-- MODAL 1: Slot Info & WhatsApp Confirmation (Read-Only for Players) -->
+  <!-- MODAL 1: Slot Info & WhatsApp Confirmation (Editable only in Host Editor Mode) -->
   <div class="modal-backdrop" id="slotModal" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
@@ -1511,13 +1511,23 @@
             Kindly message <a class="slot-wa-link" id="slotWaLink" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">89175684</a> to confirm the slot.
           </div>
         </div>
+        <div id="slotEditorControls" style="display:none; margin-top:14px;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="slotPlayerInput">Player Name (Editor Mode)</label>
+            <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear slot)" autocomplete="off" />
+          </div>
+        </div>
       </div>
-      <div class="modal-foot" style="justify-content:flex-end;">
-        <button class="btn btn-sm" data-close-modal="slotModal" type="button">Close</button>
-        <a class="wa-btn-inline" id="slotWaFootBtn" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
-          <span>WhatsApp 89175684</span>
-        </a>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-danger btn-sm" id="clearSlotBtn" type="button" style="display:none;">Clear Slot</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn btn-sm" data-close-modal="slotModal" type="button">Close</button>
+          <a class="wa-btn-inline" id="slotWaFootBtn" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span>WhatsApp 89175684</span>
+          </a>
+          <button class="btn btn-primary btn-sm" id="saveSlotBtn" type="button" style="display:none;">Save</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1631,8 +1641,19 @@
           </label>
         </div>
 
+        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px;">
+          <label class="field-label" for="editorEmailInput">Host / Editor Access</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input class="text-input" id="editorEmailInput" type="email" placeholder="Enter authorized email" autocomplete="email" style="flex:1 1 200px; min-height:40px;" />
+            <button class="btn btn-primary btn-sm" id="unlockEditorBtn" type="button">Unlock</button>
+            <button class="btn btn-sm" id="lockEditorBtn" type="button" style="display:none;">Lock</button>
+          </div>
+          <div id="editorModeStatus" style="font-size:13px; color:var(--muted); margin-top:6px;">Read-only mode (regular players confirm via WhatsApp).</div>
+          <div style="font-size:12px; color:var(--subtle); margin-top:4px;">Note: Client-side email check on GitHub Pages prevents accidental edits; pair with Google Apps Script auth for server-side verification.</div>
+        </div>
+
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v6</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v7</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1701,7 +1722,13 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v6';
+      const APP_VERSION = '2026.12.21-v7';
+      const ALLOWED_EDITORS = [
+        'vuthanh2kbka@gmail.com',
+        'vudongthanh04210@gmail.com',
+        'vuthanhrbai@gmail.com'
+      ];
+      const EDITOR_EMAIL_KEY = 'badminton_schedule_editor_email_v1';
       const HOST_WHATSAPP_DISPLAY = '89175684';
       const HOST_WHATSAPP_INTL = '6589175684';
       const WA_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>';
@@ -1845,8 +1872,37 @@
         autoSync: true,
         autoCheck: true,
         iconTheme: 'emerald',
+        editorEmail: '',
         lastKnownAppVersion: APP_VERSION
       };
+
+      function isEditorMode() {
+        const email = (config.editorEmail || '').trim().toLowerCase();
+        return email !== '' && ALLOWED_EDITORS.includes(email);
+      }
+
+      function updateEditorModeUi() {
+        const active = isEditorMode();
+        const statusEl = document.getElementById('editorModeStatus');
+        const inputEl = document.getElementById('editorEmailInput');
+        const lockBtn = document.getElementById('lockEditorBtn');
+        const unlockBtn = document.getElementById('unlockEditorBtn');
+        if (inputEl && !inputEl.value && config.editorEmail) {
+          inputEl.value = config.editorEmail;
+        }
+        if (statusEl) {
+          statusEl.textContent = active
+            ? `Editor active: ${config.editorEmail}`
+            : 'Read-only mode (regular players confirm via WhatsApp).';
+          statusEl.style.color = active ? '#15803d' : 'var(--muted)';
+          statusEl.style.fontWeight = active ? '700' : '400';
+        }
+        if (lockBtn) lockBtn.style.display = active ? 'inline-flex' : 'none';
+        if (unlockBtn) unlockBtn.style.display = active ? 'none' : 'inline-flex';
+        if (!config.endpointUrl) {
+          setSyncPill(active ? 'synced' : 'local', active ? 'Editor mode' : 'Local saved');
+        }
+      }
 
       let syncDebounceTimer = null;
 
@@ -1869,6 +1925,10 @@
         try {
           const rawCfg = localStorage.getItem(CONFIG_KEY);
           if (rawCfg) config = { ...config, ...JSON.parse(rawCfg) };
+        } catch (_) {}
+        try {
+          const savedEmail = (localStorage.getItem(EDITOR_EMAIL_KEY) || '').trim().toLowerCase();
+          if (ALLOWED_EDITORS.includes(savedEmail)) config.editorEmail = savedEmail;
         } catch (_) {}
 
         try {
@@ -2297,6 +2357,7 @@
               <button class="slot-row" type="button" data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}">
                 <span class="slot-index">${i + 1}.</span>
                 <span class="slot-name">${highlightText(name)}</span>
+                ${isEditorMode() ? '<span class="slot-edit-hint">Edit</span>' : ''}
               </button>
             `;
           } else {
@@ -2789,7 +2850,8 @@
           const editCard = e.target.closest('[data-edit-session]');
           if (editCard) {
             e.stopPropagation();
-            openHostWhatsAppModal(editCard.dataset.editSession);
+            if (isEditorMode()) openSessionEditor(editCard.dataset.editSession);
+            else openHostWhatsAppModal(editCard.dataset.editSession);
             return;
           }
           const cell = e.target.closest('[data-day]');
@@ -2817,19 +2879,37 @@
           }
           const editBtn = e.target.closest('[data-edit-session]');
           if (editBtn) {
-            openHostWhatsAppModal(editBtn.dataset.editSession);
+            if (isEditorMode()) openSessionEditor(editBtn.dataset.editSession);
+            else openHostWhatsAppModal(editBtn.dataset.editSession);
             return;
           }
           const addBtn = e.target.closest('[data-add-on-date]');
           if (addBtn) {
-            openHostWhatsAppModal(null, addBtn.dataset.addOnDate);
+            if (isEditorMode()) openNewSessionModal(addBtn.dataset.addOnDate);
+            else openHostWhatsAppModal(null, addBtn.dataset.addOnDate);
           }
         });
 
-        // Slot modal is read-only for players (confirms via WhatsApp 89175684)
+        // Slot Quick Modal Save/Clear (shown only in Editor Mode)
+        document.getElementById('saveSlotBtn').addEventListener('click', saveSlotEdit);
+        document.getElementById('slotPlayerInput').addEventListener('keydown', e => {
+          if (e.key === 'Enter' && isEditorMode()) {
+            e.preventDefault();
+            saveSlotEdit();
+          }
+        });
+        document.getElementById('clearSlotBtn').addEventListener('click', () => {
+          if (!isEditorMode()) return;
+          document.getElementById('slotPlayerInput').value = '';
+          saveSlotEdit();
+        });
 
-        // Full Session Add / Edit & Text Sync buttons (read-only: show WhatsApp confirmation popup)
-        const handleOpenAdd = () => openHostWhatsAppModal(null, state.selectedDate || getTodayYMD());
+        // Full Session Add / Edit & Text Sync buttons (editable only in Editor Mode; otherwise WhatsApp popup)
+        const handleOpenAdd = () => {
+          const d = state.selectedDate || getTodayYMD();
+          if (isEditorMode()) openNewSessionModal(d);
+          else openHostWhatsAppModal(null, d);
+        };
         document.getElementById('addSessionTopBtn').addEventListener('click', handleOpenAdd);
         document.getElementById('addSessionTopBtnMobile').addEventListener('click', handleOpenAdd);
         document.getElementById('saveSessionBtn').addEventListener('click', saveSessionModal);
@@ -2842,8 +2922,17 @@
           showToast('Session deleted');
         });
 
-        // 2-Way Text Sync buttons (read-only: show WhatsApp confirmation popup)
-        const handleOpenTextSync = () => openHostWhatsAppModal(null, null);
+        // 2-Way Text Sync buttons (editable only in Editor Mode; otherwise WhatsApp popup)
+        const handleOpenTextSync = () => {
+          if (isEditorMode()) {
+            const today = getTodayYMD();
+            document.getElementById('exportFromDate').value = today;
+            document.getElementById('twoWayTextArea').value = exportSessionsToText(today);
+            openModal('textSyncModal');
+          } else {
+            openHostWhatsAppModal(null, null);
+          }
+        };
         document.getElementById('openTextSyncBtn').addEventListener('click', handleOpenTextSync);
         document.getElementById('openTextSyncBtnMobile').addEventListener('click', handleOpenTextSync);
         document.getElementById('exportFromDate').addEventListener('change', e => {
@@ -2901,8 +2990,32 @@
           document.getElementById('syncEndpointInput').value = config.endpointUrl || '';
           document.getElementById('autoSyncToggle').checked = Boolean(config.autoSync);
           document.getElementById('autoCheckToggle').checked = Boolean(config.autoCheck);
+          document.getElementById('editorEmailInput').value = config.editorEmail || '';
           updateSyncInfoLabels();
+          updateEditorModeUi();
           openModal('syncModal');
+        });
+        document.getElementById('unlockEditorBtn').addEventListener('click', () => {
+          const email = document.getElementById('editorEmailInput').value.trim().toLowerCase();
+          if (!ALLOWED_EDITORS.includes(email)) {
+            showToast('This email is not authorized to edit.');
+            return;
+          }
+          config.editorEmail = email;
+          try { localStorage.setItem(EDITOR_EMAIL_KEY, email); } catch (_) {}
+          saveConfig();
+          updateEditorModeUi();
+          renderAll();
+          showToast(`Edit mode unlocked for ${email}`);
+        });
+        document.getElementById('lockEditorBtn').addEventListener('click', () => {
+          config.editorEmail = '';
+          try { localStorage.removeItem(EDITOR_EMAIL_KEY); } catch (_) {}
+          document.getElementById('editorEmailInput').value = '';
+          saveConfig();
+          updateEditorModeUi();
+          renderAll();
+          showToast('Returned to read-only mode');
         });
         document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
           config.endpointUrl = document.getElementById('syncEndpointInput').value.trim();
@@ -3000,6 +3113,10 @@
 
       function openHostWhatsAppModal(sessionId = null, dateYmd = null) {
         const sess = sessionId ? state.sessions.find(s => s.id === sessionId) : null;
+        document.getElementById('slotEditorControls').style.display = 'none';
+        document.getElementById('clearSlotBtn').style.display = 'none';
+        document.getElementById('saveSlotBtn').style.display = 'none';
+        document.getElementById('slotWaFootBtn').style.display = 'inline-flex';
         if (sess) {
           const filled = filledCount(sess);
           const openCount = Math.max(0, sess.maxSlots - filled);
@@ -3033,6 +3150,7 @@
       function openSlotEditor(sessionId, slotIdx) {
         const sess = state.sessions.find(s => s.id === sessionId);
         if (!sess) return;
+        const editor = isEditorMode();
         const player = (sess.players[slotIdx] || '').trim();
         const waUrl = buildWhatsAppUrl(sess, slotIdx);
         document.getElementById('slotModalTitle').textContent = `Slot #${slotIdx + 1} — ${sess.start}`;
@@ -3044,7 +3162,34 @@
         waLink.href = waUrl;
         waLink.textContent = HOST_WHATSAPP_DISPLAY;
         document.getElementById('slotWaFootBtn').href = waUrl;
-        openModal('slotModal');
+
+        document.getElementById('slotEditorControls').style.display = editor ? 'block' : 'none';
+        document.getElementById('clearSlotBtn').style.display = editor ? 'inline-flex' : 'none';
+        document.getElementById('saveSlotBtn').style.display = editor ? 'inline-flex' : 'none';
+        document.getElementById('slotWaFootBtn').style.display = editor ? 'none' : 'inline-flex';
+
+        if (editor) {
+          state.editingSlot = { sessionId, slotIdx };
+          const input = document.getElementById('slotPlayerInput');
+          input.value = player;
+          openModal('slotModal');
+          setTimeout(() => input.focus(), 60);
+        } else {
+          state.editingSlot = null;
+          openModal('slotModal');
+        }
+      }
+
+      function saveSlotEdit() {
+        if (!isEditorMode() || !state.editingSlot) return;
+        const { sessionId, slotIdx } = state.editingSlot;
+        const sess = state.sessions.find(s => s.id === sessionId);
+        if (!sess) return;
+        sess.players[slotIdx] = document.getElementById('slotPlayerInput').value.trim();
+        saveLocal(true);
+        closeModal('slotModal');
+        renderAll();
+        showToast('Slot updated');
       }
 
       function openNewSessionModal(dateYmd) {
@@ -3120,6 +3265,7 @@
       loadStorage();
       applyAppIcons();
       bindEvents();
+      updateEditorModeUi();
       renderAll();
       if (config.endpointUrl) {
         setSyncPill('synced', 'Cloud ready');
