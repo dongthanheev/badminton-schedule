@@ -1362,7 +1362,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v4</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v5</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1488,8 +1488,12 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v4';
-      const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjT2WsmnmqfnGL5DEOz6WYj_tCp_mB3MTQRAFOycsSrdFZ3ph-s9eII7bbJ58SFKY/exec';
+      const APP_VERSION = '2026.12.22-v5';
+      const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
+      const LEGACY_SYNC_ENDPOINTS = [
+        'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
+        'https://script.google.com/macros/s/AKfycbwjT2WsmnmqfnGL5DEOz6WYj_tCp_mB3MTQRAFOycsSrdFZ3ph-s9eII7bbJ58SFKY/exec'
+      ];
       const DEFAULT_HOST_WHATSAPP = '6589175684';
 
       const TOKEN_STORAGE_KEY = 'badminton_schedule_token_v4';
@@ -1561,7 +1565,10 @@
           const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
           if (raw) config = { ...config, ...JSON.parse(raw) };
         } catch (_) {}
-        if (!config.endpointUrl) config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
+        if (!config.endpointUrl || LEGACY_SYNC_ENDPOINTS.includes(config.endpointUrl)) {
+          config.endpointUrl = DEFAULT_SYNC_ENDPOINT;
+          saveConfig();
+        }
       }
 
       function saveConfig() {
@@ -1960,7 +1967,7 @@
           const res = await fetch(url, { cache: 'no-store' });
           const data = await res.json();
 
-          if (!data || !data.ok) {
+          if (!data || !data.ok || !data.role || !data.schedule) {
             showLockScreen((data && data.reason) || 'invalid', data && data.hostWhatsapp);
             return false;
           }
