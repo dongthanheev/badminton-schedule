@@ -512,6 +512,27 @@
     }
     .wa-btn-inline:hover { background: #15803d; }
     .wa-btn-inline svg { width: 16px; height: 16px; fill: #ffffff; flex-shrink: 0; }
+    .slot-wa-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #14532d;
+    }
+    .slot-wa-notice svg { width: 22px; height: 22px; fill: #16a34a; flex-shrink: 0; }
+    .slot-wa-link {
+      color: #15803d;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-wa-link:hover { color: #166534; }
 
     /* Legend */
     .legend-inline {
@@ -1328,23 +1349,37 @@
     </div>
   </div>
 
-  <!-- MODAL 1: Slot Editor (Join & Admin roles only) -->
+  <!-- MODAL 1: Slot Info / WhatsApp Confirmation (Editable for Join & Admin, Read-Only WhatsApp for View) -->
   <div class="modal-backdrop" id="slotModal" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
-        <h2 class="modal-title" id="slotModalTitle">Update Slot</h2>
+        <h2 class="modal-title" id="slotModalTitle">Slot Info</h2>
         <button class="modal-close-btn" data-close-modal="slotModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
-        <div class="field-group" style="margin-bottom:0;">
-          <label class="field-label" for="slotPlayerInput" id="slotModalSub">Player Name</label>
-          <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear)" autocomplete="off" />
+        <div style="font-size:15px; font-weight:700; color:var(--ink); margin-bottom:4px;" id="slotModalSub"></div>
+        <div style="font-size:14px; color:var(--muted); margin-bottom:12px;" id="slotModalStatus"></div>
+        <div class="slot-wa-notice" id="slotWaNotice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+          <div>
+            Kindly message <a class="slot-wa-link" id="slotWaLink" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">89175684</a> to confirm the slot.
+          </div>
+        </div>
+        <div id="slotEditorControls" style="margin-top:13px;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="slotPlayerInput">Player Name</label>
+            <input class="text-input" id="slotPlayerInput" type="text" placeholder="Enter player name (leave empty to clear)" autocomplete="off" />
+          </div>
         </div>
       </div>
-      <div class="modal-foot">
+      <div class="modal-foot" style="justify-content:space-between;">
         <button class="btn btn-danger btn-sm" id="clearSlotBtn" type="button">Clear Slot</button>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-sm" data-close-modal="slotModal" type="button">Cancel</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn btn-sm" data-close-modal="slotModal" type="button">Close</button>
+          <a class="wa-btn-inline" id="slotWaFootBtn" href="https://wa.me/6589175684" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39z"/></svg>
+            <span id="slotWaFootLabel">WhatsApp 89175684</span>
+          </a>
           <button class="btn btn-primary btn-sm" id="saveSlotBtn" type="button">Save</button>
         </div>
       </div>
@@ -1446,7 +1481,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v7</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v8</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1572,7 +1607,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v7';
+      const APP_VERSION = '2026.12.22-v8';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxxmTcMmQPiwrB5SHshVcTqxz2FN4_EPY7vLCMImzf3gPXrzTaQrmOW1opI8o2Q7IEg/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2404,12 +2439,12 @@
               for (let i = 0; i < sess.maxSlots; i++) {
                 const p = (sess.players[i] || '').trim();
                 const nameHit = qLow && p.toLowerCase().includes(qLow);
-                const attr = canJoin ? `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"` : '';
-                const clickCls = canJoin ? 'clickable' : '';
+                const attr = `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"`;
+                const clickCls = 'clickable';
                 if (p) {
                   slotChips.push(`<div class="full-slot-chip ${clickCls} ${nameHit ? 'slot-search-hit' : ''}" ${attr}><span class="full-slot-idx">${i + 1}.</span><span class="full-slot-name">${highlightText(p)}</span></div>`);
                 } else {
-                  slotChips.push(`<div class="full-slot-chip empty-slot ${clickCls}" ${attr}><span class="full-slot-idx">${i + 1}.</span><span class="full-slot-name">${canJoin ? '+ Join' : 'Open'}</span></div>`);
+                  slotChips.push(`<div class="full-slot-chip empty-slot ${clickCls}" ${attr}><span class="full-slot-idx">${i + 1}.</span><span class="full-slot-name">+ Join</span></div>`);
                 }
               }
               bodyHtml += `
@@ -2458,12 +2493,12 @@
         for (let i = 0; i < sess.maxSlots; i++) {
           const name = (sess.players[i] || '').trim();
           const nameHit = qLow && name.toLowerCase().includes(qLow);
-          const attr = canJoin ? `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"` : '';
-          const clickCls = canJoin ? 'clickable' : '';
+          const attr = `data-slot-sess="${escapeHtml(sess.id)}" data-slot-idx="${i}"`;
+          const clickCls = 'clickable';
           if (name) {
             slotsHtml += `<div class="slot-row ${clickCls} ${nameHit ? 'slot-search-hit' : ''}" ${attr}><span class="slot-index">${i + 1}.</span><span class="slot-name">${highlightText(name)}</span>${canJoin ? '<span class="slot-edit-hint">Edit</span>' : ''}</div>`;
           } else {
-            slotsHtml += `<div class="slot-row empty-slot ${clickCls}" ${attr}><span class="slot-index">${i + 1}.</span><span class="slot-name">${canJoin ? '+ Join Slot' : 'Open slot'}</span></div>`;
+            slotsHtml += `<div class="slot-row empty-slot ${clickCls}" ${attr}><span class="slot-index">${i + 1}.</span><span class="slot-name">+ Join Slot</span></div>`;
           }
         }
 
@@ -2543,16 +2578,44 @@
       }
 
       function openSlotEditor(sessionId, slotIdx) {
-        if (state.role !== 'admin' && state.role !== 'join') return;
         const sess = state.sessions.find(s => s.id === sessionId);
         if (!sess) return;
-        state.editingSlot = { sessionId, slotIdx };
+        const canEdit = state.role === 'admin' || state.role === 'join';
+        const player = (sess.players[slotIdx] || '').trim();
+        const waDigits = state.hostWhatsapp || DEFAULT_HOST_WHATSAPP;
+        const shortNum = waDigits.startsWith('65') && waDigits.length === 10 ? waDigits.slice(2) : waDigits;
+        const d = parseYMD(sess.date);
+        const dateStr = `${DAYS_LONG[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+        const waMsg = `Hi, I want to join the badminton game on ${dateStr} at ${format12hRange(sess.start, sess.end)}, ${stripCourtFromVenue(sess.venue)} (Slot #${slotIdx + 1}).`;
+        const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
+
         document.getElementById('slotModalTitle').textContent = `Slot #${slotIdx + 1} — ${sess.start}`;
         document.getElementById('slotModalSub').textContent = `${sess.venue} (${sess.date})`;
-        const input = document.getElementById('slotPlayerInput');
-        input.value = sess.players[slotIdx] || '';
-        openModal('slotModal');
-        setTimeout(() => input.focus(), 60);
+        document.getElementById('slotModalStatus').textContent = player
+          ? `Currently booked by: ${player}`
+          : 'This slot is open!';
+
+        const waLink = document.getElementById('slotWaLink');
+        waLink.href = waUrl;
+        waLink.textContent = shortNum;
+        document.getElementById('slotWaFootBtn').href = waUrl;
+        document.getElementById('slotWaFootLabel').textContent = `WhatsApp ${shortNum}`;
+
+        document.getElementById('slotEditorControls').style.display = canEdit ? 'block' : 'none';
+        document.getElementById('clearSlotBtn').style.display = canEdit ? 'inline-flex' : 'none';
+        document.getElementById('saveSlotBtn').style.display = canEdit ? 'inline-flex' : 'none';
+        document.getElementById('slotWaFootBtn').style.display = canEdit ? 'none' : 'inline-flex';
+
+        if (canEdit) {
+          state.editingSlot = { sessionId, slotIdx };
+          const input = document.getElementById('slotPlayerInput');
+          input.value = player;
+          openModal('slotModal');
+          setTimeout(() => input.focus(), 60);
+        } else {
+          state.editingSlot = null;
+          openModal('slotModal');
+        }
       }
 
       function saveSlotEdit() {
