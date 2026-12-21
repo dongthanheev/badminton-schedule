@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v12",
-  "updatedAt": "2026-12-21T23:44:00+08:00",
-  "notes": "Stripped Court 1/Court 2 numbers from Venue in generated Invite Text (e.g. 'Thomson CC Court 1' -> 'Thomson CC', 'Bishan CC Court 1 and Court 2' -> 'Bishan CC')."
+  "version": "2026.12.21-v13",
+  "updatedAt": "2026-12-21T23:53:00+08:00",
+  "notes": "Built-in Google Apps Script cloud sync endpoint so desktop, mobile, and all viewers automatically stay in sync with zero manual setup."
 }
