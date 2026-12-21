@@ -1452,7 +1452,7 @@
           </div>
         </div>
 
-        <button class="legend-chip install-desktop-btn" id="openInstallLinkBtn" type="button" style="color:var(--brand-dark); border-color:var(--line); background:#f8fafc;">Install / Backup</button>
+        <button class="legend-chip install-desktop-btn" id="openInstallLinkBtn" type="button" style="color:var(--brand-dark); border-color:var(--line); background:#f8fafc;">Install / Host</button>
       </div>
 
       <!-- Collapsible Search & Filter Drawer -->
@@ -1641,19 +1641,13 @@
           </label>
         </div>
 
-        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px;">
-          <label class="field-label" for="editorEmailInput">Host / Editor Access</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input class="text-input" id="editorEmailInput" type="email" placeholder="Enter authorized email" autocomplete="email" style="flex:1 1 200px; min-height:40px;" />
-            <button class="btn btn-primary btn-sm" id="unlockEditorBtn" type="button">Unlock</button>
-            <button class="btn btn-sm" id="lockEditorBtn" type="button" style="display:none;">Lock</button>
-          </div>
-          <div id="editorModeStatus" style="font-size:13px; color:var(--muted); margin-top:6px;">Read-only mode (regular players confirm via WhatsApp).</div>
-          <div style="font-size:12px; color:var(--subtle); margin-top:4px;">Note: Client-side email check on GitHub Pages prevents accidental edits; pair with Google Apps Script auth for server-side verification.</div>
+        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:13.5px; color:var(--muted);" id="syncHostSummary">Host / Editor Access is managed inside <strong>Install / Host</strong>.</div>
+          <button class="btn btn-sm" id="openHostFromSyncBtn" type="button">Open Host Access</button>
         </div>
 
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v7</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.21-v8</span></div>
           <div><strong>Local Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
         </div>
@@ -1671,11 +1665,11 @@
     </div>
   </div>
 
-  <!-- MODAL 5: App Icon, Phone Install & JSON Backup -->
+  <!-- MODAL 5: App Icon, Phone Install & Host Access -->
   <div class="modal-backdrop" id="iconModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 class="modal-title">App Icon, Install &amp; Backup</h2>
+        <h2 class="modal-title">App Icon, Install &amp; Host Access</h2>
         <button class="modal-close-btn" data-close-modal="iconModal" type="button">&times; Close</button>
       </div>
       <div class="modal-body">
@@ -1701,14 +1695,15 @@
           &bull; <strong>Android (Chrome):</strong> Tap menu (<strong>&#8942;</strong>) &rarr; <strong>Add to Home screen / Install app</strong>.
         </div>
 
-        <label class="field-label">Backup &amp; Restore</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" id="exportJsonBtn" type="button">Export JSON</button>
-          <label class="btn btn-sm" style="cursor:pointer;">
-            Import JSON
-            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
-          </label>
-          <button class="btn btn-danger btn-sm" id="resetDefaultBtn" type="button">Reset Dec Sample</button>
+        <div class="field-group" style="background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:12px 13px; margin-bottom:0;">
+          <label class="field-label" for="editorEmailInput">Host / Editor Access</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input class="text-input" id="editorEmailInput" type="email" placeholder="Enter authorized email" autocomplete="email" style="flex:1 1 200px; min-height:42px;" />
+            <button class="btn btn-primary btn-sm" id="unlockEditorBtn" type="button">Unlock</button>
+            <button class="btn btn-sm" id="lockEditorBtn" type="button" style="display:none;">Lock</button>
+          </div>
+          <div id="editorModeStatus" style="font-size:13.5px; color:var(--muted); margin-top:7px;">Read-only mode (regular players confirm via WhatsApp).</div>
+          <div style="font-size:12px; color:var(--subtle); margin-top:4px;">Note: Client-side email check on GitHub Pages prevents accidental edits; pair with Google Apps Script auth for server-side verification.</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -1722,7 +1717,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.21-v7';
+      const APP_VERSION = '2026.12.21-v8';
       const ALLOWED_EDITORS = [
         'vuthanh2kbka@gmail.com',
         'vudongthanh04210@gmail.com',
@@ -3030,10 +3025,19 @@
         document.getElementById('checkUpdateNowBtn').addEventListener('click', () => checkRemoteUpdates(true));
         document.getElementById('pushSyncNowBtn').addEventListener('click', () => pushToCloud(true));
 
-        // App Icon & Backup Modal (desktop + mobile)
-        document.getElementById('openIconModalBtn').addEventListener('click', () => openModal('iconModal'));
-        document.getElementById('openInstallLinkBtn').addEventListener('click', () => openModal('iconModal'));
-        document.getElementById('openInstallLinkBtnMobile').addEventListener('click', () => openModal('iconModal'));
+        // App Icon & Host Access Modal (desktop + mobile)
+        const handleOpenIconModal = () => {
+          document.getElementById('editorEmailInput').value = config.editorEmail || '';
+          updateEditorModeUi();
+          openModal('iconModal');
+        };
+        document.getElementById('openIconModalBtn').addEventListener('click', handleOpenIconModal);
+        document.getElementById('openInstallLinkBtn').addEventListener('click', handleOpenIconModal);
+        document.getElementById('openInstallLinkBtnMobile').addEventListener('click', handleOpenIconModal);
+        document.getElementById('openHostFromSyncBtn').addEventListener('click', () => {
+          closeModal('syncModal');
+          handleOpenIconModal();
+        });
         document.querySelectorAll('.theme-card').forEach(card => {
           card.addEventListener('click', () => {
             config.iconTheme = card.dataset.theme;
@@ -3048,47 +3052,6 @@
           a.href = url;
           a.download = `badminton-icon-${config.iconTheme}-512.png`;
           a.click();
-        });
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify({
-            version: APP_VERSION,
-            updatedAt: state.updatedAt,
-            sessions: state.sessions
-          }, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `badminton_schedule_backup_${getTodayYMD()}.json`;
-          a.click();
-        });
-        document.getElementById('importJsonInput').addEventListener('change', e => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const data = JSON.parse(reader.result);
-              const arr = Array.isArray(data) ? data : data.sessions;
-              if (Array.isArray(arr)) {
-                state.sessions = arr.map(normalizeSession);
-                saveLocal(true);
-                renderAll();
-                closeModal('iconModal');
-                showToast('JSON backup restored!');
-              }
-            } catch (_) {
-              showToast('Invalid JSON file.');
-            }
-          };
-          reader.readAsText(file);
-        });
-        document.getElementById('resetDefaultBtn').addEventListener('click', () => {
-          state.sessions = INITIAL_SESSIONS.map(normalizeSession);
-          state.selectedDate = '2026-12-21';
-          state.anchorDate = '2026-12-21';
-          saveLocal(true);
-          renderAll();
-          closeModal('iconModal');
-          showToast('Reset to December sample schedule');
         });
 
         // Auto-check updates on visibilitychange, pageshow, and online reconnect

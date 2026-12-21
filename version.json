@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v7",
-  "updatedAt": "2026-12-21T20:36:00+08:00",
-  "notes": "Added Host/Editor Mode unlock inside Cloud Sync settings for the 3 authorized emails (vuthanh2kbka@gmail.com, vudongthanh04210@gmail.com, vuthanhrbai@gmail.com); regular visitors stay strictly read-only with WhatsApp 89175684 confirmation popup."
+  "version": "2026.12.21-v8",
+  "updatedAt": "2026-12-21T20:42:00+08:00",
+  "notes": "Removed Export JSON, Import JSON, and Reset Dec Sample buttons; moved Host / Editor Access email unlock directly into the Install / Host modal."
 }
