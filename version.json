@@ -1,0 +1,5 @@
+{
+  "version": "2026.12.21-v2",
+  "updatedAt": "2026-12-21T19:48:00+08:00",
+  "notes": "Larger readable typography (15px+), debounced Google Apps Script auto-sync + offline queue, automatic remote update polling on open/focus, robust iOS Safari modal close buttons, and custom PWA App Icon generator."
+}
