@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.21-v2",
-  "updatedAt": "2026-12-21T19:48:00+08:00",
-  "notes": "Larger readable typography (15px+), debounced Google Apps Script auto-sync + offline queue, automatic remote update polling on open/focus, robust iOS Safari modal close buttons, and custom PWA App Icon generator."
+  "version": "2026.12.21-v3",
+  "updatedAt": "2026-12-21T20:05:00+08:00",
+  "notes": "Expanded desktop width (1480px), collapsed empty weeks in both Split and Full Grid modes, cohesive 2-row desktop header, upgraded Full Grid cards with venue-tinted headers, status pills, 2-column player lists for >6 slots, and clickable + Join slots."
 }
