@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v15",
-  "updatedAt": "2026-12-22T08:24:00+08:00",
-  "notes": "Fixed iPhone Safari Add-to-Home-Screen 'Invite Link Required' bug by keeping ?k=<token> in the URL and PWA manifest start_url for non-owner invite links (still strips ?k= for the Owner master key)."
+  "version": "2026.12.22-v16",
+  "updatedAt": "2026-12-22T20:50:00+08:00",
+  "notes": "Allowed Co-Host (Admin) tokens to open Share & Access and manage View Only & Can Join links (create, extend, kick, switch role). Only the Owner (ADMIN_KEY) can create, modify, or kick Co-Host links."
 }

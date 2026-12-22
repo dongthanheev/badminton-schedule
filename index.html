@@ -1333,7 +1333,7 @@
             <button class="btn btn-sm" id="toggleGridModeBtn" type="button">Split</button>
             <button class="btn btn-sm" id="toggleFilterBtn" type="button">Filter</button>
             <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtn" type="button">&#8644; Text Sync</button>
-            <button class="btn btn-share btn-sm owner-only" id="openShareAccessBtn" type="button">Share &amp; Access</button>
+            <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtn" type="button">Share &amp; Access</button>
             <button class="btn btn-primary btn-sm admin-only" id="addSessionTopBtn" type="button">+ Add</button>
           </div>
         </div>
@@ -1429,7 +1429,7 @@
     <!-- Mobile Bottom Admin Bar (Moved down so more calendar fits above the fold) -->
     <div class="mobile-bottom-admin-bar admin-only">
       <button class="btn btn-soft btn-sm admin-only" id="openTextSyncBtnMobile" type="button">&#8644; Text Sync</button>
-      <button class="btn btn-share btn-sm owner-only" id="openShareAccessBtnMobile" type="button">Share &amp; Access</button>
+      <button class="btn btn-share btn-sm admin-only" id="openShareAccessBtnMobile" type="button">Share &amp; Access</button>
     </div>
   </div>
 
@@ -1579,7 +1579,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v15</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v16</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1670,7 +1670,7 @@
               <select class="select-input" id="newTokenRole" style="width:100%; min-height:44px;">
                 <option value="view">View Only</option>
                 <option value="join">Can Join Slots</option>
-                <option value="admin">Co-Host (Admin)</option>
+                <option value="admin" class="owner-only">Co-Host (Admin)</option>
               </select>
             </div>
           </div>
@@ -1706,7 +1706,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v15';
+      const APP_VERSION = '2026.12.22-v16';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2356,25 +2356,31 @@
           return;
         }
         const now = Date.now();
+        const isOwner = Boolean(state.isOwner);
         container.innerHTML = state.tokens.map(t => {
           const isRevoked = t.revoked === true;
           const isExpired = !isRevoked && t.expiresAt && now > new Date(t.expiresAt).getTime();
+          const isCoHostRow = t.role === 'admin';
+          const canManageRow = isOwner || !isCoHostRow;
           const stClass = isRevoked ? 'revoked' : (isExpired ? 'expired' : 'active');
           const stBadge = isRevoked
             ? '<span class="tbadge st-kicked">Kicked</span>'
             : (isExpired
               ? `<span class="tbadge st-expired">Expired (${formatShortDate(t.expiresAt)})</span>`
               : `<span class="tbadge st-active">Active · ${t.expiresAt ? 'Exp ' + formatShortDate(t.expiresAt) : 'No Expiry'}</span>`);
+          const roleControl = canManageRow
+            ? `<select class="token-role-select ${t.role === 'admin' ? 'role-admin' : (t.role === 'join' ? 'role-join' : '')}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
+                <option value="view" ${t.role !== 'join' && t.role !== 'admin' ? 'selected' : ''}>View Only</option>
+                <option value="join" ${t.role === 'join' ? 'selected' : ''}>Can Join</option>
+                ${isOwner ? `<option value="admin" ${t.role === 'admin' ? 'selected' : ''}>Co-Host (Admin)</option>` : ''}
+              </select>`
+            : '<span class="tbadge role-admin" style="background:#fef3c7; color:#92400e;">Co-Host (Admin)</span>';
           return `
             <div class="token-row ${stClass}">
               <div class="token-top">
                 <span class="token-label">${escapeHtml(t.label || 'Guest')}</span>
                 <div class="token-badges">
-                  <select class="token-role-select ${t.role === 'admin' ? 'role-admin' : (t.role === 'join' ? 'role-join' : '')}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
-                    <option value="view" ${t.role !== 'join' && t.role !== 'admin' ? 'selected' : ''}>View Only</option>
-                    <option value="join" ${t.role === 'join' ? 'selected' : ''}>Can Join</option>
-                    <option value="admin" ${t.role === 'admin' ? 'selected' : ''}>Co-Host (Admin)</option>
-                  </select>
+                  ${roleControl}
                   ${stBadge}
                 </div>
               </div>
@@ -2384,11 +2390,11 @@
               </div>
               <div class="token-actions">
                 <button class="btn btn-xs" type="button" data-copy-token="${escapeHtml(t.token)}">Copy Link</button>
-                <button class="btn btn-soft btn-xs" type="button" data-toggle-extend="${escapeHtml(t.token)}">Extend</button>
-                ${!isRevoked ? `<button class="btn btn-danger btn-xs" type="button" data-kick-token="${escapeHtml(t.token)}">Kick</button>` : ''}
-                ${(isRevoked || isExpired) ? `<button class="btn btn-xs" type="button" data-delete-token="${escapeHtml(t.token)}">Delete</button>` : ''}
+                ${canManageRow ? `<button class="btn btn-soft btn-xs" type="button" data-toggle-extend="${escapeHtml(t.token)}">Extend</button>` : ''}
+                ${canManageRow && !isRevoked ? `<button class="btn btn-danger btn-xs" type="button" data-kick-token="${escapeHtml(t.token)}">Kick</button>` : ''}
+                ${canManageRow && (isRevoked || isExpired) ? `<button class="btn btn-xs" type="button" data-delete-token="${escapeHtml(t.token)}">Delete</button>` : ''}
               </div>
-              <div class="extend-panel" data-extend-panel="${escapeHtml(t.token)}">
+              ${canManageRow ? `<div class="extend-panel" data-extend-panel="${escapeHtml(t.token)}">
                 <div class="extend-panel-label">Extend duration from today (keeps same link):</div>
                 <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="1d">+1 Day</button>
                 <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="7d">+1 Week</button>
@@ -2396,7 +2402,7 @@
                 <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="3m">+3 Months</button>
                 <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="6m">+6 Months</button>
                 <button class="dur-pill" type="button" data-extend-token="${escapeHtml(t.token)}" data-extend-dur="never">No Expiry</button>
-              </div>
+              </div>` : ''}
             </div>
           `;
         }).join('');
@@ -3149,9 +3155,9 @@
           showLockScreen('missing', state.hostWhatsapp);
         });
 
-        // Share & Access Manager (Owner only)
+        // Share & Access Manager (Owner & Co-Host; Co-Host can manage View/Join links only)
         const openShare = () => {
-          if (!state.isOwner) return;
+          if (state.role !== 'admin') return;
           openModal('shareAccessModal');
           loadTokensList();
         };

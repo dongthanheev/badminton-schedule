@@ -361,9 +361,9 @@ function doPost(e) {
       return jsonOut_(nextPayload);
     }
 
-    // All actions below require OWNER (ADMIN_KEY)
-    if (!auth.isOwner) {
-      return jsonOut_({ ok: false, error: 'Owner (Admin) key required' });
+    // All actions below require ADMIN (Owner or Co-Host)
+    if (auth.role !== 'admin') {
+      return jsonOut_({ ok: false, error: 'Admin access required' });
     }
 
     const { file: tokFile, data: tokData } = readTokens_();
@@ -378,7 +378,11 @@ function doPost(e) {
 
     if (action === 'create_token') {
       const label = String(body.label || 'Guest').trim().slice(0, 60) || 'Guest';
-      const role = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
+      const requestedRole = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
+      if (requestedRole === 'admin' && !auth.isOwner) {
+        return jsonOut_({ ok: false, error: 'Only the Owner can create Co-Host (Admin) links.' });
+      }
+      const role = requestedRole;
       const durationCode = ['1d', '7d', '1m', '3m', '6m', 'never'].includes(body.durationCode)
         ? body.durationCode
         : '7d';
@@ -411,6 +415,9 @@ function doPost(e) {
       const target = String(body.token || '').trim();
       const rec = tokData.tokens.find(t => t && t.token === target);
       if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
+      if (rec.role === 'admin' && !auth.isOwner) {
+        return jsonOut_({ ok: false, error: 'Only the Owner can kick a Co-Host.' });
+      }
       rec.revoked = true;
       saveTokens_(tokFile, tokData.tokens);
       return jsonOut_({ ok: true, tokens: sortTokensNewestFirst_(tokData.tokens) });
@@ -423,6 +430,9 @@ function doPost(e) {
         : '7d';
       const rec = tokData.tokens.find(t => t && t.token === target);
       if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
+      if (rec.role === 'admin' && !auth.isOwner) {
+        return jsonOut_({ ok: false, error: 'Only the Owner can extend a Co-Host.' });
+      }
       rec.durationCode = durationCode;
       rec.expiresAt = computeExpiryIso_(durationCode);
       rec.revoked = false;
@@ -435,6 +445,9 @@ function doPost(e) {
       const role = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
       const rec = tokData.tokens.find(t => t && t.token === target);
       if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
+      if ((rec.role === 'admin' || role === 'admin') && !auth.isOwner) {
+        return jsonOut_({ ok: false, error: 'Only the Owner can assign or change Co-Host (Admin) role.' });
+      }
       rec.role = role;
       saveTokens_(tokFile, tokData.tokens);
       return jsonOut_({ ok: true, token: rec, tokens: sortTokensNewestFirst_(tokData.tokens) });
@@ -442,9 +455,12 @@ function doPost(e) {
 
     if (action === 'delete_token') {
       const target = String(body.token || '').trim();
-      const before = tokData.tokens.length;
+      const rec = tokData.tokens.find(t => t && t.token === target);
+      if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
+      if (rec.role === 'admin' && !auth.isOwner) {
+        return jsonOut_({ ok: false, error: 'Only the Owner can delete a Co-Host link.' });
+      }
       tokData.tokens = tokData.tokens.filter(t => t && t.token !== target);
-      if (tokData.tokens.length === before) return jsonOut_({ ok: false, error: 'Token not found' });
       saveTokens_(tokFile, tokData.tokens);
       return jsonOut_({ ok: true, tokens: sortTokensNewestFirst_(tokData.tokens) });
     }
