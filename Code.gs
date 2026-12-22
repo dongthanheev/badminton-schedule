@@ -235,7 +235,7 @@ function validateAccess_(k) {
   if (rec.expiresAt && Date.now() > new Date(rec.expiresAt).getTime()) {
     return { ok: false, reason: 'expired', hostWhatsapp };
   }
-  const normalizedRole = rec.role === 'admin' ? 'admin' : (rec.role === 'join' ? 'join' : 'view');
+  const normalizedRole = rec.role === 'admin' ? 'admin' : 'view';
   return {
     ok: true,
     role: normalizedRole,
@@ -378,9 +378,9 @@ function doPost(e) {
 
     if (action === 'create_token') {
       const label = String(body.label || 'Guest').trim().slice(0, 60) || 'Guest';
-      const requestedRole = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
+      const requestedRole = body.role === 'admin' ? 'admin' : 'view';
       if (requestedRole === 'admin' && !auth.isOwner) {
-        return jsonOut_({ ok: false, error: 'Only the Owner can create Co-Host (Admin) links.' });
+        return jsonOut_({ ok: false, error: 'Only the Owner can create Edit (Co-Host) links.' });
       }
       const role = requestedRole;
       const durationCode = ['1d', '7d', '1m', '3m', '6m', 'never'].includes(body.durationCode)
@@ -442,11 +442,11 @@ function doPost(e) {
 
     if (action === 'update_token_role') {
       const target = String(body.token || '').trim();
-      const role = body.role === 'admin' ? 'admin' : (body.role === 'join' ? 'join' : 'view');
+      const role = body.role === 'admin' ? 'admin' : 'view';
       const rec = tokData.tokens.find(t => t && t.token === target);
       if (!rec) return jsonOut_({ ok: false, error: 'Token not found' });
       if ((rec.role === 'admin' || role === 'admin') && !auth.isOwner) {
-        return jsonOut_({ ok: false, error: 'Only the Owner can assign or change Co-Host (Admin) role.' });
+        return jsonOut_({ ok: false, error: 'Only the Owner can assign or change Edit (Co-Host) role.' });
       }
       rec.role = role;
       saveTokens_(tokFile, tokData.tokens);

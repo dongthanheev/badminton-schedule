@@ -1579,7 +1579,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v16</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v17</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1669,8 +1669,7 @@
               <label class="field-label" for="newTokenRole">Permission</label>
               <select class="select-input" id="newTokenRole" style="width:100%; min-height:44px;">
                 <option value="view">View Only</option>
-                <option value="join">Can Join Slots</option>
-                <option value="admin" class="owner-only">Co-Host (Admin)</option>
+                <option value="admin" class="owner-only">Edit (Co-Host)</option>
               </select>
             </div>
           </div>
@@ -1706,7 +1705,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v16';
+      const APP_VERSION = '2026.12.22-v17';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -1914,13 +1913,8 @@
         } else if (isAdmin) {
           badge.className = 'role-pill admin';
           badge.textContent = state.expiresAt
-            ? `Co-Host · Exp ${formatShortDate(state.expiresAt)}`
-            : 'Co-Host (Admin)';
-        } else if (isJoin) {
-          badge.className = 'role-pill join';
-          badge.textContent = state.expiresAt
-            ? `Can Join · Exp ${formatShortDate(state.expiresAt)}`
-            : 'Can Join · No Expiry';
+            ? `Edit (Co-Host) · Exp ${formatShortDate(state.expiresAt)}`
+            : 'Edit (Co-Host)';
         } else {
           badge.className = 'role-pill view';
           badge.textContent = state.expiresAt
@@ -2368,13 +2362,14 @@
             : (isExpired
               ? `<span class="tbadge st-expired">Expired (${formatShortDate(t.expiresAt)})</span>`
               : `<span class="tbadge st-active">Active · ${t.expiresAt ? 'Exp ' + formatShortDate(t.expiresAt) : 'No Expiry'}</span>`);
-          const roleControl = canManageRow
-            ? `<select class="token-role-select ${t.role === 'admin' ? 'role-admin' : (t.role === 'join' ? 'role-join' : '')}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
-                <option value="view" ${t.role !== 'join' && t.role !== 'admin' ? 'selected' : ''}>View Only</option>
-                <option value="join" ${t.role === 'join' ? 'selected' : ''}>Can Join</option>
-                ${isOwner ? `<option value="admin" ${t.role === 'admin' ? 'selected' : ''}>Co-Host (Admin)</option>` : ''}
+          const roleControl = canManageRow && isOwner
+            ? `<select class="token-role-select ${t.role === 'admin' ? 'role-admin' : ''}" data-role-select="${escapeHtml(t.token)}" title="Change permission (keeps same link)">
+                <option value="view" ${t.role !== 'admin' ? 'selected' : ''}>View Only</option>
+                <option value="admin" ${t.role === 'admin' ? 'selected' : ''}>Edit (Co-Host)</option>
               </select>`
-            : '<span class="tbadge role-admin" style="background:#fef3c7; color:#92400e;">Co-Host (Admin)</span>';
+            : (isCoHostRow
+              ? '<span class="tbadge role-admin" style="background:#fef3c7; color:#92400e;">Edit (Co-Host)</span>'
+              : '<span class="tbadge role-view">View Only</span>');
           return `
             <div class="token-row ${stClass}">
               <div class="token-top">
@@ -3195,8 +3190,8 @@
           const roleSel = e.target.closest('[data-role-select]');
           if (!roleSel) return;
           const tok = roleSel.dataset.roleSelect;
-          const nextRole = roleSel.value === 'admin' ? 'admin' : (roleSel.value === 'join' ? 'join' : 'view');
-          const roleLabel = nextRole === 'admin' ? 'Co-Host (Admin)' : (nextRole === 'join' ? 'Can Join' : 'View Only');
+          const nextRole = roleSel.value === 'admin' ? 'admin' : 'view';
+          const roleLabel = nextRole === 'admin' ? 'Edit (Co-Host)' : 'View Only';
           roleSel.disabled = true;
           try {
             const data = await apiPost({ action: 'update_token_role', token: tok, role: nextRole });
