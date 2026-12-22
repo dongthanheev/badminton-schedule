@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v14",
-  "updatedAt": "2026-12-22T01:37:00+08:00",
-  "notes": "Updated DEFAULT_SYNC_ENDPOINT to the latest verified Apps Script deployment supporting isOwner, update_token_role, and Co-Host (Admin) tokens; auto-migrated all legacy endpoints."
+  "version": "2026.12.22-v15",
+  "updatedAt": "2026-12-22T08:24:00+08:00",
+  "notes": "Fixed iPhone Safari Add-to-Home-Screen 'Invite Link Required' bug by keeping ?k=<token> in the URL and PWA manifest start_url for non-owner invite links (still strips ?k= for the Owner master key)."
 }

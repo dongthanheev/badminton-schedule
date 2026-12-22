@@ -1579,7 +1579,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v14</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v15</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1706,7 +1706,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v14';
+      const APP_VERSION = '2026.12.22-v15';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -1813,15 +1813,22 @@
         const urlToken = (params.get('k') || '').trim();
         if (urlToken) {
           try { localStorage.setItem(TOKEN_STORAGE_KEY, urlToken); } catch (_) {}
-          try {
+          return urlToken;
+        }
+        try { return (localStorage.getItem(TOKEN_STORAGE_KEY) || '').trim(); } catch (_) { return ''; }
+      }
+
+      function stripAdminKeyFromUrlIfOwner() {
+        if (!state.isOwner) return;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.has('k')) {
             params.delete('k');
             const qs = params.toString();
             const cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
             window.history.replaceState({}, '', cleanUrl);
-          } catch (_) {}
-          return urlToken;
-        }
-        try { return (localStorage.getItem(TOKEN_STORAGE_KEY) || '').trim(); } catch (_) { return ''; }
+          }
+        } catch (_) {}
       }
 
       function wipeLocalScheduleCache() {
@@ -2225,6 +2232,8 @@
           state.memberLabel = data.label || 'Guest';
           state.expiresAt = data.expiresAt || null;
           if (data.hostWhatsapp) state.hostWhatsapp = String(data.hostWhatsapp).replace(/[^\d]/g, '') || DEFAULT_HOST_WHATSAPP;
+          stripAdminKeyFromUrlIfOwner();
+          applyAppIcons();
 
           const sched = data.schedule || {};
           const remoteSessions = Array.isArray(sched.sessions) ? sched.sessions : [];
@@ -2902,8 +2911,11 @@
         document.getElementById('prevRoyal').src = generateAppIconDataUrl('royal', 160);
         document.getElementById('prevGold').src = generateAppIconDataUrl('gold', 160);
         document.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('active', c.dataset.theme === config.iconTheme));
+        const startUrl = (state.accessToken && !state.isOwner)
+          ? `./?k=${encodeURIComponent(state.accessToken)}`
+          : './';
         const manifest = {
-          name: 'Badminton Schedule', short_name: 'Badminton', start_url: './', display: 'standalone',
+          name: 'Badminton Schedule', short_name: 'Badminton', start_url: startUrl, display: 'standalone',
           background_color: '#f3f6f5',
           theme_color: config.iconTheme === 'royal' ? '#2563eb' : (config.iconTheme === 'gold' ? '#1e293b' : '#059669'),
           icons: [{ src: icon180, sizes: '180x180', type: 'image/png' }, { src: icon512, sizes: '512x512', type: 'image/png' }]
