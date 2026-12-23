@@ -1579,7 +1579,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.22-v17</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.23-v18</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1705,7 +1705,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.22-v17';
+      const APP_VERSION = '2026.12.23-v18';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2817,11 +2817,15 @@
         return base || courtText || 'Court 1';
       }
 
+      function getDefaultNewSessionDate() {
+        return toYMD(addDays(new Date(), 16));
+      }
+
       function openNewSessionModal(dateYmd) {
         if (state.role !== 'admin') return;
         state.editingSessionId = null;
         document.getElementById('sessionModalTitle').textContent = 'Add Badminton Session';
-        document.getElementById('sessDate').value = dateYmd;
+        document.getElementById('sessDate').value = dateYmd || getDefaultNewSessionDate();
         document.getElementById('sessMaxSlots').value = 6;
         document.getElementById('sessStart').value = '19:30';
         document.getElementById('sessEnd').value = '21:30';
@@ -3051,7 +3055,7 @@
         document.getElementById('clearSlotBtn').addEventListener('click', () => { document.getElementById('slotPlayerInput').value = ''; saveSlotEdit(); });
 
         // Session editor modal
-        const openAdd = () => openNewSessionModal(state.selectedDate || getTodayYMD());
+        const openAdd = () => openNewSessionModal(getDefaultNewSessionDate());
         document.getElementById('addSessionTopBtn').addEventListener('click', openAdd);
         document.getElementById('addSessionTopBtnMobile').addEventListener('click', openAdd);
         document.getElementById('saveSessionBtn').addEventListener('click', saveSessionModal);

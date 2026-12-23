@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-v17",
-  "updatedAt": "2026-12-22T20:53:00+08:00",
-  "notes": "Removed Can Join role; simplified invite link permissions to View Only and Edit (Co-Host)."
+  "version": "2026.12.23-v18",
+  "updatedAt": "2026-12-23T22:07:00+08:00",
+  "notes": "Set default date for + Add Badminton Session to today + 16 days (e.g. Dec 1 -> Dec 17)."
 }
