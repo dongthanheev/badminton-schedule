@@ -745,6 +745,17 @@
       margin-bottom: 12px;
     }
     .calendar-scroll { width: 100%; overflow-x: auto; }
+    .calendar-scroll.split-swipe { touch-action: pan-y; }
+    @keyframes calSlideNext {
+      from { opacity: 0.45; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes calSlidePrev {
+      from { opacity: 0.45; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .cal-slide-next { animation: calSlideNext 0.18s ease-out; }
+    .cal-slide-prev { animation: calSlidePrev 0.18s ease-out; }
     .calendar-inner.full-grid-mode { min-width: 1020px; }
     .dow-header {
       display: grid;
@@ -1579,7 +1590,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.23-v18</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.23-v19</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1705,7 +1716,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.23-v18';
+      const APP_VERSION = '2026.12.23-v19';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2488,6 +2499,8 @@
         }
         calSection.style.display = 'block';
         document.getElementById('calendarInner').classList.toggle('full-grid-mode', state.gridMode === 'full');
+        const calScroll = calSection.querySelector('.calendar-scroll');
+        if (calScroll) calScroll.classList.toggle('split-swipe', state.gridMode === 'split');
 
         const days = getVisibleDays();
         const todayYmd = getTodayYMD();
@@ -2970,21 +2983,46 @@
         document.getElementById('toggleGridModeBtn').addEventListener('click', toggleGrid);
         document.getElementById('toggleGridModeBtnMobile').addEventListener('click', toggleGrid);
 
-        // Date navigation
-        document.getElementById('prevBtn').addEventListener('click', () => {
+        // Date navigation (buttons + horizontal swipe on calendar in Split mode)
+        const shiftPeriod = (dir) => {
           const d = parseYMD(state.anchorDate);
           state.anchorDate = (state.period === 'month' || state.period === 'list')
-            ? toYMD(new Date(d.getFullYear(), d.getMonth() - 1, 1))
-            : toYMD(addDays(d, state.period === '1w' ? -7 : -14));
+            ? toYMD(new Date(d.getFullYear(), d.getMonth() + dir, 1))
+            : toYMD(addDays(d, (state.period === '1w' ? 7 : 14) * dir));
           renderAll();
-        });
-        document.getElementById('nextBtn').addEventListener('click', () => {
-          const d = parseYMD(state.anchorDate);
-          state.anchorDate = (state.period === 'month' || state.period === 'list')
-            ? toYMD(new Date(d.getFullYear(), d.getMonth() + 1, 1))
-            : toYMD(addDays(d, state.period === '1w' ? 7 : 14));
-          renderAll();
-        });
+          const inner = document.getElementById('calendarInner');
+          if (inner && state.period !== 'list') {
+            inner.classList.remove('cal-slide-next', 'cal-slide-prev');
+            void inner.offsetWidth;
+            inner.classList.add(dir > 0 ? 'cal-slide-next' : 'cal-slide-prev');
+          }
+        };
+        document.getElementById('prevBtn').addEventListener('click', () => shiftPeriod(-1));
+        document.getElementById('nextBtn').addEventListener('click', () => shiftPeriod(1));
+
+        // Touch swipe left/right on calendar grid (Split mode only so Full Grid scroll stays intact)
+        const calSwipeEl = document.getElementById('calendarSection');
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let swipeStartTime = 0;
+        calSwipeEl.addEventListener('touchstart', e => {
+          if (state.gridMode !== 'split' || state.period === 'list' || e.touches.length !== 1) return;
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+          swipeStartTime = Date.now();
+        }, { passive: true });
+        calSwipeEl.addEventListener('touchend', e => {
+          if (state.gridMode !== 'split' || state.period === 'list' || !swipeStartTime) return;
+          const touch = e.changedTouches && e.changedTouches[0];
+          const dt = Date.now() - swipeStartTime;
+          swipeStartTime = 0;
+          if (!touch || dt > 650) return;
+          const dx = touch.clientX - swipeStartX;
+          const dy = touch.clientY - swipeStartY;
+          if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            shiftPeriod(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
         document.getElementById('todayBtn').addEventListener('click', () => {
           const t = getTodayYMD();
           state.anchorDate = t; state.selectedDate = t;

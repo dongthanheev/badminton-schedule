@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.23-v18",
-  "updatedAt": "2026-12-23T22:07:00+08:00",
-  "notes": "Set default date for + Add Badminton Session to today + 16 days (e.g. Dec 1 -> Dec 17)."
+  "version": "2026.12.23-v19",
+  "updatedAt": "2026-12-23T22:14:00+08:00",
+  "notes": "Added horizontal touch swipe on the calendar (Split mode) to jump to previous/next week, 2 weeks, or month with a subtle slide animation."
 }
