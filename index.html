@@ -1562,6 +1562,7 @@
         <div class="field-group" style="margin-bottom:6px;">
           <label class="field-label" for="twoWayTextArea">WhatsApp / Telegram Schedule List</label>
           <textarea class="textarea-input" id="twoWayTextArea" style="min-height:220px;"></textarea>
+          <div id="twoWayParsePreview" style="margin-top:6px; padding:7px 10px; border-radius:8px; background:#f0fdf4; border:1px solid #bbf7d0; font-size:12.5px; color:#166534; font-weight:600;"></div>
         </div>
         <p style="margin:6px 0 0; font-size:13px; color:var(--muted);">
           Updates matching date + start time sessions and adds new ones without deleting earlier history.
@@ -1590,7 +1591,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.23-v19</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.27-v20</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1716,7 +1717,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.23-v19';
+      const APP_VERSION = '2026.12.27-v20';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2115,67 +2116,126 @@
       }
 
       function parseScheduleText(rawText) {
-        const blocks = rawText.replace(/\r\n/g, '\n').trim().split(/\n\s*\n+/);
-        const parsed = [];
+        const cleaned = String(rawText || '').replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ');
+        const lines = cleaned.split('\n');
         const monthMap = {
           jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
           may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
           sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
         };
-        const refYear = parseYMD(state.anchorDate).getFullYear() || 2026;
-        for (const block of blocks) {
-          const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
-          if (lines.length < 2) continue;
-          let dateYmd = null;
-          let start = '18:30';
-          let end = '20:30';
-          const venueParts = [];
-          const players = [];
-          let maxSlotSeen = 0;
-          for (const line of lines) {
-            const pMatch = line.match(/^(\d{1,2})\.\s*(.*)$/);
-            if (pMatch) {
-              const idx = Number(pMatch[1]);
-              maxSlotSeen = Math.max(maxSlotSeen, idx);
-              while (players.length < idx) players.push('');
-              players[idx - 1] = pMatch[2].trim();
-              continue;
-            }
-            if (!dateYmd) {
-              const dMatch = line.match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?/);
-              if (dMatch && monthMap[dMatch[2].toLowerCase()]) {
-                const yr = dMatch[3] ? Number(dMatch[3]) : refYear;
-                dateYmd = `${yr}-${pad2(monthMap[dMatch[2].toLowerCase()])}-${pad2(Number(dMatch[1]))}`;
-                continue;
-              }
-            }
-            const tMatch = line.match(/(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)?\s*[-–to]+\s*(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)\b(.*)$/i);
-            if (tMatch) {
-              let h1 = Number(tMatch[1]);
-              const m1 = Number(tMatch[2] || '0');
-              const mer1 = (tMatch[3] || tMatch[6] || 'PM').toUpperCase();
-              let h2 = Number(tMatch[4]);
-              const m2 = Number(tMatch[5] || '0');
-              const mer2 = (tMatch[6] || 'PM').toUpperCase();
-              if (mer2 === 'PM' && h2 < 12) h2 += 12;
-              if (mer2 === 'AM' && h2 === 12) h2 = 0;
-              if (mer1 === 'PM' && h1 < 12) h1 += 12;
-              if (mer1 === 'AM' && h1 === 12) h1 = 0;
-              start = `${pad2(h1)}:${pad2(m1)}`;
-              end = `${pad2(h2)}:${pad2(m2)}`;
-              const trailing = (tMatch[7] || '').trim();
-              if (trailing) venueParts.push(trailing);
-              continue;
-            }
-            venueParts.push(line);
-          }
-          if (dateYmd) {
-            const maxSlots = Math.max(maxSlotSeen, players.length, 6);
-            while (players.length < maxSlots) players.push('');
-            parsed.push(normalizeSession({ date: dateYmd, start, end, venue: venueParts.join(' ') || 'Court 1', maxSlots, players }));
-          }
+        const dateLineRe = /^(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+(\d{4}))?(?:\s*\(?[A-Za-z]+\)?)?\s*$/i;
+        const slotLineRe = /^(\d{1,2})\.\s*(.*)$/;
+        const timeLineRe = /(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)?\s*[-–to]+\s*(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)\b(.*)$/i;
+
+        const refDate = parseYMD(state.anchorDate || getTodayYMD());
+        const refYear = refDate.getFullYear() || 2026;
+        const refMonth = refDate.getMonth() + 1;
+
+        const parsed = [];
+        let cur = null;
+
+        function finalizeCur() {
+          if (!cur || !cur.dateYmd) return;
+          const maxSlots = Math.max(cur.maxSlotSeen, cur.players.length, 6);
+          while (cur.players.length < maxSlots) cur.players.push('');
+          parsed.push(normalizeSession({
+            date: cur.dateYmd,
+            start: cur.start,
+            end: cur.end,
+            venue: cur.venueParts.join(' ').trim() || 'Court 1',
+            maxSlots,
+            players: cur.players
+          }));
         }
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+
+          // Always start a new session block on any date line (even without blank lines between blocks)
+          const dMatch = line.match(dateLineRe);
+          if (dMatch) {
+            const mon = monthMap[dMatch[2].toLowerCase()];
+            if (mon) {
+              finalizeCur();
+              let yr = dMatch[3] ? Number(dMatch[3]) : refYear;
+              if (!dMatch[3]) {
+                // Roll Dec -> Jan across year boundary automatically
+                if (refMonth >= 10 && mon <= 3) yr = refYear + 1;
+                else if (refMonth <= 3 && mon >= 10) yr = refYear - 1;
+              }
+              cur = {
+                dateYmd: `${yr}-${pad2(mon)}-${pad2(Number(dMatch[1]))}`,
+                start: '19:30',
+                end: '21:30',
+                venueParts: [],
+                players: [],
+                maxSlotSeen: 0
+              };
+              continue;
+            }
+          }
+
+          if (!cur) continue;
+
+          const pMatch = line.match(slotLineRe);
+          if (pMatch) {
+            const idx = Number(pMatch[1]);
+            if (idx >= 1 && idx <= 40) {
+              cur.maxSlotSeen = Math.max(cur.maxSlotSeen, idx);
+              while (cur.players.length < idx) cur.players.push('');
+              cur.players[idx - 1] = pMatch[2].trim();
+              continue;
+            }
+          }
+
+          const tMatch = line.match(timeLineRe);
+          if (tMatch) {
+            let h1 = Number(tMatch[1]);
+            const m1 = Number(tMatch[2] || '0');
+            const mer2 = (tMatch[6] || 'PM').toUpperCase();
+            let mer1 = (tMatch[3] || mer2).toUpperCase();
+            let h2 = Number(tMatch[4]);
+            const m2 = Number(tMatch[5] || '0');
+            if (!tMatch[3] && mer2 === 'PM' && h1 > h2 && h1 < 12) mer1 = 'AM';
+            if (mer2 === 'PM' && h2 < 12) h2 += 12;
+            if (mer2 === 'AM' && h2 === 12) h2 = 0;
+            if (mer1 === 'PM' && h1 < 12) h1 += 12;
+            if (mer1 === 'AM' && h1 === 12) h1 = 0;
+            cur.start = `${pad2(h1)}:${pad2(m1)}`;
+            cur.end = `${pad2(h2)}:${pad2(m2)}`;
+            const trailing = (tMatch[7] || '').trim();
+            if (trailing) cur.venueParts.push(trailing);
+            continue;
+          }
+
+          cur.venueParts.push(line);
+        }
+
+        finalizeCur();
         return parsed;
+      }
+
+      function updateTwoWayParsePreview() {
+        const el = document.getElementById('twoWayParsePreview');
+        if (!el) return;
+        const txt = document.getElementById('twoWayTextArea').value;
+        const list = parseScheduleText(txt);
+        if (!list.length) {
+          el.style.background = '#fef2f2';
+          el.style.borderColor = '#fecaca';
+          el.style.color = '#991b1b';
+          el.textContent = 'No sessions detected. Check format: Date line (e.g. "27 Dec (Sunday)"), venue, time, and numbered players.';
+          return;
+        }
+        el.style.background = '#f0fdf4';
+        el.style.borderColor = '#bbf7d0';
+        el.style.color = '#166534';
+        const labels = list.map(s => {
+          const d = parseYMD(s.date);
+          return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()} (${s.start})`;
+        });
+        el.textContent = `Detected ${list.length} session${list.length === 1 ? '' : 's'}: ${labels.join(' · ')}`;
       }
 
       // =========================================================================
@@ -3134,14 +3194,16 @@
           const today = getTodayYMD();
           document.getElementById('exportFromDate').value = today;
           document.getElementById('twoWayTextArea').value = exportSessionsToText(today);
+          updateTwoWayParsePreview();
           openModal('textSyncModal');
         };
         document.getElementById('openTextSyncBtn').addEventListener('click', openTextSync);
         document.getElementById('openTextSyncBtnMobile').addEventListener('click', openTextSync);
-        document.getElementById('exportFromDate').addEventListener('change', e => { document.getElementById('twoWayTextArea').value = exportSessionsToText(e.target.value); });
-        document.getElementById('exportTodayQuickBtn').addEventListener('click', () => { const t = getTodayYMD(); document.getElementById('exportFromDate').value = t; document.getElementById('twoWayTextArea').value = exportSessionsToText(t); });
-        document.getElementById('exportTmrQuickBtn').addEventListener('click', () => { const tmr = toYMD(addDays(new Date(), 1)); document.getElementById('exportFromDate').value = tmr; document.getElementById('twoWayTextArea').value = exportSessionsToText(tmr); });
-        document.getElementById('exportAllQuickBtn').addEventListener('click', () => { document.getElementById('exportFromDate').value = ''; document.getElementById('twoWayTextArea').value = exportSessionsToText(''); });
+        document.getElementById('twoWayTextArea').addEventListener('input', updateTwoWayParsePreview);
+        document.getElementById('exportFromDate').addEventListener('change', e => { document.getElementById('twoWayTextArea').value = exportSessionsToText(e.target.value); updateTwoWayParsePreview(); });
+        document.getElementById('exportTodayQuickBtn').addEventListener('click', () => { const t = getTodayYMD(); document.getElementById('exportFromDate').value = t; document.getElementById('twoWayTextArea').value = exportSessionsToText(t); updateTwoWayParsePreview(); });
+        document.getElementById('exportTmrQuickBtn').addEventListener('click', () => { const tmr = toYMD(addDays(new Date(), 1)); document.getElementById('exportFromDate').value = tmr; document.getElementById('twoWayTextArea').value = exportSessionsToText(tmr); updateTwoWayParsePreview(); });
+        document.getElementById('exportAllQuickBtn').addEventListener('click', () => { document.getElementById('exportFromDate').value = ''; document.getElementById('twoWayTextArea').value = exportSessionsToText(''); updateTwoWayParsePreview(); });
         document.getElementById('copyExportTextBtn').addEventListener('click', () => { navigator.clipboard.writeText(document.getElementById('twoWayTextArea').value); showToast('Schedule text copied!'); });
         document.getElementById('importTextSyncBtn').addEventListener('click', () => {
           if (state.role !== 'admin') return;

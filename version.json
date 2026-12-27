@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.23-v19",
-  "updatedAt": "2026-12-23T22:14:00+08:00",
-  "notes": "Added horizontal touch swipe on the calendar (Split mode) to jump to previous/next week, 2 weeks, or month with a subtle slide animation."
+  "version": "2026.12.27-v20",
+  "updatedAt": "2026-12-27T21:45:00+08:00",
+  "notes": "Fixed Text Sync parser year-rollover bug (Dec 2026 -> Jan 2027), switched to line-by-line date-header splitting (works even without blank lines between sessions), and added a live detected-sessions preview banner inside Text Sync modal."
 }
