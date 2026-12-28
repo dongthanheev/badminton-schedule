@@ -1591,7 +1591,7 @@
           <input class="text-input" id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:11px 13px; font-size:13.5px; color:var(--muted);">
-          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.27-v20</span></div>
+          <div><strong>App Version:</strong> <span id="infoAppVersion">2026.12.28-v21</span></div>
           <div><strong>Signed in as:</strong> <span id="infoRoleLabel">-</span></div>
           <div><strong>Schedule Updated:</strong> <span id="infoLocalUpdated">-</span></div>
           <div><strong>Pending Offline Queue:</strong> <span id="infoQueueState">None</span></div>
@@ -1717,7 +1717,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '2026.12.27-v20';
+      const APP_VERSION = '2026.12.28-v21';
       const DEFAULT_SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYgidhjkH9ge1Lk9UZRqBuQ4c_5gRBs_F7Z7hhmPeUyQqiNrgRuRrHPPzGvHD5iiWM/exec';
       const LEGACY_SYNC_ENDPOINTS = [
         'https://script.google.com/macros/s/AKfycbwBvCR25-kRIEx6pxYrVHHq1f1bKX-po_ScvCc6AI-8L-nmxGL_9Gjmgv-i9PPEnDG-/exec',
@@ -2127,7 +2127,7 @@
         const slotLineRe = /^(\d{1,2})\.\s*(.*)$/;
         const timeLineRe = /(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)?\s*[-–to]+\s*(\d{1,2})(?::?(\d{2}))?\s*(AM|PM)\b(.*)$/i;
 
-        const refDate = parseYMD(state.anchorDate || getTodayYMD());
+        const refDate = parseYMD(getTodayYMD());
         const refYear = refDate.getFullYear() || 2026;
         const refMonth = refDate.getMonth() + 1;
 
